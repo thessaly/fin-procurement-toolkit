@@ -346,12 +346,18 @@ textarea{min-height:96px}
 .rv .seg label{border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14.5px;justify-content:center}
 .rv .seg label:has(input:checked){border-color:var(--accent)}
 .summary{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:8px 18px;margin:0;font-size:15px}
-.summary dt{color:var(--muted);font-weight:600} .summary dd{margin:0;white-space:pre-line}
+.summary dt{color:var(--muted);font-weight:600} .summary dd{margin:0;white-space:pre-line;overflow-wrap:anywhere;min-width:0}
+@media (max-width:560px){ .qcard,.rv .area,.rv .qcard.area{padding:22px 18px} .choice{padding:24px 22px} }
+.evv,.ev .evl{overflow-wrap:anywhere;min-width:0}
+.card,.card > *,details.src,details.src > *,.stack > *{min-width:0} .tablewrap{max-width:100%}
+#app a,details.src summary,details.src p{overflow-wrap:anywhere}
 @media (max-width:560px){ .summary{grid-template-columns:1fr} .summary dd{margin-bottom:6px} }
 .arealist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .arealist button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}
 .arealist button:hover{border-color:var(--fg)} .arealist .ampel{font-size:0}
 .stepper li:first-child,.stepper li:last-child{flex:1.6 1 0}
+.stepper button span{overflow-wrap:anywhere}
+@media (max-width:640px){ .rv .stepper button > span{display:none} .rv .stepper li:first-child,.rv .stepper li:last-child{flex:1 1 0} }
 .gitem{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--line)} .rv .qcard .gitem h3{font-size:18px;letter-spacing:-.01em;margin:0} .gitem .ampel{font-size:14px}
 .referbox{display:grid;gap:10px;background:var(--accent-soft);border-radius:14px;padding:16px}
 .rv .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -935,7 +941,7 @@ function computeRoute(c, S, answers){
   if(c.activity === "commissioned") t.push({ kind:"clarify", text:"Commissioned development: clarify scope before setting the route." });
   if(c.sensitiveData) t.push({ kind:"trigger", text:"The software or hardware handles sensitive or personal data.", refer:"privacy / data protection" });
   if(c.institutionWide) t.push({ kind:"trigger", text:"Institution-wide or externally hosted systems (risks step).", refer:"information security" });
-  else if(c.hostingRequested) t.push({ kind:"trigger", text:"External hosting was requested in step 2, so a provider would run the service.", refer:"information security" });
+  else if(c.hostingRequested) t.push({ kind:"trigger", text:"External hosting requested (step 2): a provider would run the service.", refer:"information security" });
   if(c.materialDependency) t.push({ kind:"trigger", text:"The project is a material dependency for the research or unit." });
   if(c.clinical) t.push({ kind:"trigger", text:"Clinical or physical-safety relevance declared.", refer:"specialist safety / clinical review" });
   else if(c.clinicalUnknown) t.push({ kind:"follow-up", text:"Clinical or safety relevance not yet known; confirm before the decision." });
@@ -1086,7 +1092,7 @@ function referMailto(c, gid){
     .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean).length ? [``] : [])
     .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean))
     .concat(groupNote(c, g) ? [``, `Notes: ${groupNote(c, g)}`] : [])
-    .concat([``, `I can send the full request file. Thank you.`]);
+    .concat([``, `I can share the full request record. Thank you.`]);
   return `mailto:${encodeURIComponent(r.email || "").replace(/%40/g,"@")}?subject=${encodeURIComponent(`Specialist review: ${caseTitle(c)} (${g.name.toLowerCase()})`)}&body=${encodeURIComponent(lines.join("\n"))}`;
 }
 function openRefer(c, gid){ const u = referMailto(c, gid); if(u) window.location.href = u; }
@@ -1220,7 +1226,7 @@ function mockCase(kind){
   Object.assign(c.form, {
     objective:"A shared notebook service for the graduate data-analysis course.",
     rationale:"60 students and 12 researchers already use Jupyter. Commercial notebooks lock in our data and charge per seat.",
-    candidate:"JupyterHub", type:"software", version:"To be agreed", repoUrl:"https://github.com/jupyterhub/jupyterhub",
+    candidate:"JupyterHub", type:"software", version:"", repoUrl:"https://github.com/jupyterhub/jupyterhub",
     use:"",
     support:["hosting","maintenance","training"], data:"internal", systems:"shared", impact:"moderate", clinical:"no",
     deliverable:"A provider to host and run JupyterHub for 12 months.",
@@ -1268,9 +1274,9 @@ function detectGaps(S){
 
 function upstreamIssueText(c, gaps){
   const S = c.signals; const inst = (c.form.contact || "").split(",").slice(-1)[0].trim() || "our institution";
-  const title = gaps.length === 1 ? `Request from an institutional reviewer: ${gaps[0].title.toLowerCase()}` : `Request from an institutional reviewer: ${gaps.length} items that would ease procurement`;
+  const title = gaps.length === 1 ? `From an institutional user: ${gaps[0].title.toLowerCase()}` : `From an institutional user: ${gaps.length} items that would make institutional support easier`;
   const L = [];
-  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall. The" : "The"} items listed at the end are information the review could not find in the repository. Not every item matters for every request, and some may already be covered somewhere we did not look.`, "");
+  L.push(`Hello,`, "", `${inst.charAt(0).toUpperCase() + inst.slice(1)} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall. The" : "The"} items listed at the end are information the review could not find in the repository. Not every item matters for every request, and some may already be covered somewhere we did not look.`, "");
   L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `The sources we used to decide what information to look for are described at ${location.href.split("#")[0]}#about`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`, "", `Items that would help:`, "");
   gaps.forEach((g, i) => { L.push(`${i+1}. ${g.title}`, `   Why it matters: ${g.why}`, `   What would help: ${g.ask}`, ""); });
   return { title, body: L.join("\n") };
@@ -1502,7 +1508,7 @@ function reviewProgressText(c){ const G = activeGroups(c); return `${G.filter(g 
 function viewReview(c){
   const steps = reviewSteps(c); const n = Math.max(0, Math.min(steps.length-1, c.ui.rstep||0)); const st = steps[n];
   const marked = (t) => t.g && groupVerdict(c, t.g);
-  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${h(t.short)}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
+  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${h(t.short)}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}: ${h(st.short)}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
   let body = "";
   if(st.key === "overview"){
     const f = c.form; const usedBefore = [f.localTested ? f.localTested.charAt(0).toUpperCase() + f.localTested.slice(1) : "Not answered", f.testNotes].filter(Boolean).join(". ");
@@ -1560,7 +1566,7 @@ function renderUpstream(c, inForm){
   return `${inForm ? `<div class="stack" id="upstream"><p><b>The toolkit found ${gaps.length} gap${gaps.length===1?"":"s"} and drafted this note.</b></p>` : `<details class="card stack" id="upstream" data-evkey="upstream" ${c.ui.ev.upstream ? "open" : ""}><summary><b>Optional: feedback to the project</b> <span class="muted small">(${gaps.length} gap${gaps.length===1?"":"s"} the repository shows)</span></summary>`}
     <div>${inForm ? "" : `<h3>Feedback to the project</h3>`}<p class="small muted">Tick what to send. Edit, copy, or open as an issue on ${h(S.host)}.</p></div>
     ${gaps.length ? `<div class="gaps">${gaps.map(g => `<label class="check gap"><input type="checkbox" data-gap="${g.id}" ${c.upstream.selected.includes(g.id)?"checked":""}><span><b>${h(g.title)}</b><span class="why">${h(g.ask)}</span></span></label>`).join("")}</div>` : `<p class="small">Nothing to flag: the signals the toolkit checks are all present.</p>`}
-    ${gaps.length ? `<label class="field">Message <span class="hint">${c.upstream.text != null ? `Edited. <a href="#review" data-act="upstream-reset">Restore the drafted text</a>` : "Drafted from the ticked items. Edit freely."}</span><textarea id="upstreamText" rows="12" style="font-size:13.5px">${h(body)}</textarea></label>
+    ${gaps.length ? `<label class="field">Message <span class="hint" id="upstreamHint">${c.upstream.text != null ? `Edited. <a href="#" data-act="upstream-reset">Restore the drafted text</a>` : "Drafted from the ticked items. Edit freely."}</span><textarea id="upstreamText" rows="12" style="font-size:13.5px">${h(body)}</textarea></label>
     <div class="row"><button class="btn primary" data-act="upstream-copy">Copy message</button>${url ? `<button class="btn" data-act="upstream-issue">Open as an issue on ${h(S.host)} ↗</button>` : ""}<label class="check small" style="margin-left:auto;padding:6px 10px"><input type="checkbox" data-upstream-sent ${c.upstream.sent?"checked":""}><span>Sent to the project</span></label></div>
     <p class="small muted">Nothing is posted until you submit it on the tracker. Long messages are copied for you to paste.</p>` : ""}
   ${inForm ? "</div>" : "</details>"}`;
@@ -1818,7 +1824,7 @@ document.addEventListener("click", async (e) => {
   if(act === "showlog"){ e.preventDefault(); const l = $("#fetchLogBox"); if(l) l.hidden = !l.hidden; return; }
   if(act === "redraft"){ e.preventDefault(); const k = b.dataset.key; c.form[k] = c.form.drafts[k]; persist(c); route(); return; }
   if(act === "upstream-copy"){ const txt = $("#upstreamText").value; try { await navigator.clipboard.writeText(txt); toast("Message copied"); } catch(err){ $("#upstreamText").select(); toast("Select-all and copy; the clipboard was refused."); } return; }
-  if(act === "upstream-reset"){ e.preventDefault(); c.upstream.text = null; persist(c); route(); return; }
+  if(act === "upstream-reset"){ e.preventDefault(); c.upstream.text = null; persist(c); const y = window.scrollY; route(); window.scrollTo(0, y); return; }
   if(act === "upstream-md"){ const gaps = detectGaps(c.signals).filter(g => c.upstream.selected.includes(g.id)); const d = upstreamIssueText(c, gaps); return download(`${slug(c.form.candidate)}-upstream-feedback.md`, `# ${d.title}\n\n${$("#upstreamText") ? $("#upstreamText").value : d.body}`, "text/markdown"); }
   if(act === "export-json") return download(`${slug(caseTitle(c))}.fin-assessment.json`, JSON.stringify(c, null, 2), "application/json");
   if(act === "export-md") return download(`${slug(caseTitle(c))}.md`, caseMarkdown(c), "text/markdown");
@@ -1861,7 +1867,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("input", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
-  if(t.id === "upstreamText"){ c.upstream.text = t.value; persist(c); }
+  if(t.id === "upstreamText"){ c.upstream.text = t.value; persist(c); const hn = $("#upstreamHint"); if(hn && !hn.querySelector("a")) hn.innerHTML = `Edited. <a href="#" data-act="upstream-reset">Restore the drafted text</a>`; }
   else if(t.dataset.groupNote){ setGroup(c, t.dataset.groupNote, { note: t.value }); }
   else if(t.dataset.referEmail){ c.ui.refer = c.ui.refer || {}; c.ui.refer[t.dataset.referEmail] = Object.assign({}, c.ui.refer[t.dataset.referEmail], { email: t.value }); }
   else if(t.dataset.areaNote){ c.answers[t.dataset.areaNote] = Object.assign({}, c.answers[t.dataset.areaNote], { note: t.value }); persist(c); }
@@ -1978,7 +1984,7 @@ function grantReport(c){
   if(f.localTested) L.push(`## Experience with the project`, "", `Used before: ${f.localTested}.${f.testNotes ? " " + f.testNotes : ""}`, "");
   if(S && S.ok){ const tiles = glanceTiles(S), T = tilesLight(tiles); L.push(`## Project health`, "", `Based on information pulled automatically from the project's repository${S.example ? " (illustrative example data)" : " on " + fmtDate(S.fetchedAt)}:`, "", ...tiles.map(t => `- ${tilePlain(t)}`), "", `Overall: ${T.word.toLowerCase()} (${T.n.ok} of ${T.rated} checks positive). This describes the repository; it is not a quality assessment.`, ""); }
   const R = computeRoute(ctxOf(c), S, {});
-  L.push(`## Risks and institutional review`, "", `- Data: ${lab(DATA_OPTS, f.data)}`, `- Systems: ${lab(SYSTEMS_OPTS, f.systems)}`, `- Impact of failure: ${lab(IMPACT_OPTS, f.impact)}`, `- Clinical or safety-critical use: ${f.clinical || "unknown"}`, `- Institutional review: ${R.route === "light" ? "a lighter review is expected" : R.route === "extended" ? "an extended review is expected" : "scope to be clarified first"}${R.triggers.filter(t => t.kind !== "follow-up").length ? ", covering " + R.triggers.filter(t => t.kind !== "follow-up").map(t => t.text.replace(/\.$/,"").toLowerCase()).join("; ") : ""}.`, "");
+  L.push(`## Risks and institutional review`, "", `- Data: ${lab(DATA_OPTS, f.data)}`, `- Systems: ${lab(SYSTEMS_OPTS, f.systems)}`, `- Impact of failure: ${lab(IMPACT_OPTS, f.impact)}`, `- Clinical or safety-critical use: ${f.clinical || "unknown"}`, `- Institutional review: ${R.route === "light" ? "a lighter review is expected" : R.route === "extended" ? "an extended review is expected" : "scope to be clarified first"}${R.triggers.filter(t => t.kind !== "follow-up").length ? ", covering " + R.triggers.filter(t => t.kind !== "follow-up").map(t => t.text.replace(/\s*\((step \d|risks step)\)/g,"").replace(/\.$/,"").toLowerCase()).join("; ") : ""}.`, "");
   if(S && S.ok){ const gaps = detectGaps(S).filter(g => !c.upstream || !c.upstream.selected || c.upstream.selected.includes(g.id)); if(gaps.length) L.push(`## Contribution back to the project`, "", `We will tell the developers which of these the project's repository is missing, so it becomes easier for institutions to support:`, "", ...gaps.map(g => `- ${g.title}`), ""); }
   if(f.contact) L.push(`## Contact`, "", f.contact, "");
   return L.join("\n");
