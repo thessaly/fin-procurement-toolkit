@@ -7,7 +7,7 @@
 <title>FIN | Open Source Procurement Toolkit</title>
 <meta name="description" content="Institutional assessment of research software and hardware. Repository evidence is fetched automatically; judgment stays with people.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">
 <style>
 /* Layout: a quiet institutional form. One wide column; the case view splits into a sticky summary rail and a long questionnaire. */
 :root{
@@ -61,7 +61,7 @@ main{padding-block:28px 64px}
 
 label.field{display:grid;gap:6px;font-size:13.5px;font-weight:500}
 label.field span.hint{font-weight:400;color:var(--muted)}
-input[type=text],input[type=url],input[type=password],input[type=date],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);min-width:0}
+input[type=text],input[type=url],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);min-width:0}
 textarea{min-height:72px;resize:vertical}
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
 .check input{margin-top:3px;flex:none}
@@ -81,7 +81,10 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .chip.M{border-color:var(--accent);color:var(--accent-soft-ink);background:var(--accent-soft)} .chip.E{border-color:var(--info);color:var(--info);background:var(--info-soft)} .chip.U{border-style:dashed}
 
 /* stage header strip */
-.pathway{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pathway{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pathway .step.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.stageh{font-size:15px;margin-top:8px}
+details.card>summary{cursor:pointer}
 .pathway .step{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);display:grid;gap:3px;min-width:0;text-decoration:none;color:inherit}
 .pathway .step .n{font:11px var(--mono);color:var(--muted)} .pathway .step b{font-family:var(--display);font-weight:600;font-size:14px;line-height:1.2}
 .pathway .step .prog{height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden;margin-top:4px} .pathway .step .prog i{display:block;height:100%;background:var(--accent)}
@@ -228,13 +231,176 @@ details.src{border-top:1px solid var(--line);padding:10px 0} details.src summary
   .report .page-break{break-before:page}
 }
 @media (prefers-reduced-motion:no-preference){ .btn,.q{transition:border-color .15s} }
+
+/* ---- visual refresh: ink, sea-teal, one dark start panel; no mono, no caps labels ---- */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --surface-2:#e6edef; --fg:#0f1b2d; --muted:#51606f; --line:#dbe3e7; --line-strong:#9fb0b8;
+  --accent:#0a6f78; --accent-ink:#ffffff; --accent-soft:#dff1f0; --accent-soft-ink:#07515a; --mint:#8fe3d6;
+  --display:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+body{font:16px/1.55 var(--body)}
+h1{font-size:clamp(34px,4.8vw,54px);font-weight:700;letter-spacing:-.02em;line-height:1.08}
+h2{letter-spacing:-.02em} h3{letter-spacing:-.015em}
+.small{font-size:14px}
+.eyebrow{font-family:var(--body);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent)}
+header.top{background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand .mark{border-radius:9px;background:var(--fg);font-weight:700;font-size:11px}
+.brand .ver{font-size:12px;letter-spacing:0;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+nav.main a{border-radius:999px;padding:7px 14px}
+nav.main a[aria-current="page"]{background:var(--fg);color:#fff}
+main{padding-block:36px 96px}
+.card{border-radius:16px;border-color:var(--line);padding:22px}
+.btn{border-radius:999px;padding:10px 18px;font-weight:600;border-color:var(--line-strong)}
+.btn:hover{border-color:var(--fg)}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:#fff} .btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.small{padding:7px 14px;font-size:13.5px}
+label.field{font-size:14.5px;font-weight:600;gap:8px}
+input[type=text],input[type=url],input[type=email],input[type=password],input[type=date],select,textarea{padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-weight:400}
+input[type=text]:focus,input[type=url]:focus,input[type=email]:focus,input[type=password]:focus,input[type=date]:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+textarea{min-height:96px}
+.check{border-radius:12px;padding:12px 14px;border-width:1.5px;cursor:pointer}
+.check:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.seg{border-radius:12px;border-color:var(--line)}
+.pill.auto{background:var(--accent-soft);color:var(--accent-soft-ink);font-size:12.5px;padding:3px 10px}
+
+/* start page */
+.hero{max-width:860px;gap:20px;padding-block:28px 4px}
+.hero .lead{font-size:21px;line-height:1.4;max-width:46ch;color:var(--fg)}
+.startpanel{display:grid;gap:12px;background:var(--fg);color:#fff;border-radius:22px;padding:26px 28px}
+.startpanel label{font:600 21px/1.2 var(--display);letter-spacing:-.015em}
+.startpanel .start{flex-wrap:nowrap} .startpanel .start input{flex:1 1 auto;border:0;border-radius:14px;padding:16px 18px;font-size:17px;color:var(--fg)}
+.startpanel .start input:focus{box-shadow:0 0 0 4px rgba(143,227,214,.45)}
+.startpanel .btn.go{background:var(--mint);border-color:var(--mint);color:var(--fg);padding:16px 26px;font-size:17px;border-radius:14px}
+.startpanel .btn.go:hover{background:#fff;border-color:#fff}
+.startpanel p{color:rgba(255,255,255,.78)} .startpanel a{color:#fff}
+.startpanel ul{list-style:none;margin:0;padding:0;display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14.5px;color:rgba(255,255,255,.9)}
+.startpanel li::before{content:"✓";color:var(--mint);font-weight:700;margin-right:7px}
+.startpanel .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+@media (max-width:560px){ .startpanel .start{flex-wrap:wrap} }
+.roles{gap:14px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.excard{display:grid;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px} .excard b{font-size:17px}
+.howto.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#examples{scroll-margin-top:80px}
+.brand .mark{width:auto;height:auto;background:none;color:var(--accent);font:800 26px/1 var(--display);letter-spacing:-.02em;border-radius:0}
+.brand .bar{width:1.5px;height:24px;background:var(--fg);opacity:.6}
+.hero:has(.lead.wide){max-width:none} .hero:has(.lead.wide) h1{max-width:20ch} .hero .lead.wide{max-width:72ch;font-size:20px;line-height:1.5}
+.choice h2{font-size:clamp(26px,2.6vw,34px) !important} .choice p{font-size:17px} .choice p.small{font-size:14.5px} .choice{padding:30px 34px}
+#examples{margin-top:22px}
+.forwho{margin:0;font-size:15px;font-weight:700}
+.choice .btn{border-radius:10px}
+.choice.dark p:not(.small):not(.forwho){color:rgba(255,255,255,.9)}
+.exh{font:700 34px/1.1 var(--display);letter-spacing:-.02em}
+.excard{gap:8px} .excard b{font:700 22px/1.2 var(--display);letter-spacing:-.01em} .excard p{margin:0}
+.exlinks{display:flex;gap:28px;margin-top:6px !important} .exlinks a{color:var(--fg);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.exlinks a:hover{color:var(--accent)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-block:8px 4px}
+.choice{display:grid;gap:10px;align-content:start;border:1.5px solid var(--line);background:var(--surface);border-radius:22px;padding:26px 28px}
+.roletags{display:flex;flex-wrap:wrap;gap:6px;margin:0} .roletags span{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent-soft-ink)}
+.choice.dark .roletags span{background:rgba(143,227,214,.18);color:var(--mint)}
+.choice h2{font:700 26px/1.1 var(--display);letter-spacing:-.02em;margin:0} .choice p{margin:0}
+.choice.dark{background:var(--fg);border-color:var(--fg);color:#fff} .choice.dark .small{color:rgba(255,255,255,.75)}
+.choice.dark .btn.go{background:var(--mint);border-color:var(--mint);color:var(--fg);font-size:16px;padding:13px 24px} .choice.dark .btn.go:hover{background:#fff;border-color:#fff}
+.choice.dark .btn.small{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)} .choice.dark .btn.small:hover{border-color:#fff}
+.role{border-radius:16px;border:1.5px solid var(--line);padding:20px 22px}
+.role:hover{border-color:var(--fg);box-shadow:none}
+.role .eyebrow{color:var(--muted);font-weight:500}
+.howto{gap:22px;max-width:none;margin-top:18px}
+.howto .step{display:grid;gap:4px;border:0;border-top:2px solid var(--fg);border-radius:0;background:none;padding:12px 0 0}
+.howto .n{width:auto;height:auto;background:none;color:var(--accent);place-items:start;font:700 30px/1 var(--display)}
+.howto b{font-size:17px}
+
+/* request form */
+.formv{max-width:820px;gap:20px}
+.casehead h1{letter-spacing:-.02em;line-height:1.1}
+.pathway{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pathway .step{display:inline-flex;align-items:baseline;gap:6px;border:0;background:none;padding:5px 12px;border-radius:999px;color:var(--muted);box-shadow:none}
+.pathway .step b{font:600 13.5px var(--body)} .pathway .step .n{font:600 13.5px var(--body)} .pathway .step .small{display:none}
+.pathway .step.cur{background:var(--accent-soft);color:var(--accent-soft-ink);box-shadow:none} .pathway .step.cur .n{color:inherit}
+.stepper{display:grid;gap:8px}
+.stepper ol{list-style:none;display:flex;gap:6px;margin:0;padding:0}
+.stepper li{flex:1 1 0;min-width:0}
+.stepper button{display:grid;gap:6px;width:100%;padding:0;border:0;background:none;text-align:left;font-size:13px;font-weight:500;color:var(--muted)}
+.stepper button::before{content:"";height:6px;border-radius:3px;background:var(--surface-2)}
+.stepper button.done::before{background:var(--accent)} .stepper button.cur::before{background:var(--fg)}
+.stepper button.cur{color:var(--fg);font-weight:700} .stepper button:hover{color:var(--fg)}
+.stepper .au{color:var(--accent);font-weight:600}
+#stepStatus{font-size:14px;color:var(--muted)}
+.autobox{background:var(--accent-soft);color:var(--accent-soft-ink);border-radius:16px;padding:18px 22px;display:grid;gap:8px}
+.autobox>b{font:700 18px/1.2 var(--display);letter-spacing:-.01em}
+.autobox ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 18px;font-size:14.5px}
+.autobox li{display:flex;gap:8px;align-items:baseline} .autobox li::before{content:"✓";font-weight:700}
+.ampel{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:15.5px}
+.ampel i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--line-strong);box-shadow:0 0 0 4px rgba(15,27,45,.06)}
+.ampel.ok i,.lights .ok i{background:#1f9d55} .ampel.warn i,.lights .warn i{background:#e3a008} .ampel.bad i,.lights .bad i{background:#d64533}
+.ampel b{font-weight:700}
+.lights{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 20px;font-size:15px}
+.lights li{display:flex;gap:10px;align-items:center} .lights i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--line-strong)}
+.depcall{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--accent)}
+.depcall b{font-size:16px}
+.rv .qh{font-size:28px;line-height:1.1;letter-spacing:-.025em;outline:none}
+.rv .area{padding:30px 32px;border-radius:20px;border:0;border-left:6px solid transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28);gap:14px}
+.rv .ahead{flex-direction:column;align-items:stretch} .rv .ahead h3{font-size:28px;line-height:1.1;letter-spacing:-.025em}
+.rv .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:min-content;align-content:start;align-self:start;width:100%;border:0;gap:8px;overflow:visible}
+.rv .seg label{border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14.5px;justify-content:center}
+.rv .seg label:has(input:checked){border-color:var(--accent)}
+.summary{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:8px 18px;margin:0;font-size:15px}
+.summary dt{color:var(--muted);font-weight:600} .summary dd{margin:0;white-space:pre-line;overflow-wrap:anywhere;min-width:0}
+@media (max-width:560px){ .qcard,.rv .area,.rv .qcard.area{padding:22px 18px} .choice{padding:24px 22px} }
+.evv,.ev .evl{overflow-wrap:anywhere;min-width:0}
+.card,.card > *,details.src,details.src > *,.stack > *{min-width:0} .tablewrap{max-width:100%}
+#app a,details.src summary,details.src p{overflow-wrap:anywhere}
+@media (max-width:560px){ .summary{grid-template-columns:1fr} .summary dd{margin-bottom:6px} }
+.arealist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.arealist button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}
+.arealist button:hover{border-color:var(--fg)} .arealist .ampel{font-size:0}
+.stepper li:first-child,.stepper li:last-child{flex:1.6 1 0}
+.stepper button span{overflow-wrap:anywhere}
+@media (max-width:640px){ .rv .stepper button > span{display:none} .rv .stepper li:first-child,.rv .stepper li:last-child{flex:1 1 0} }
+.gitem{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--line)} .rv .qcard .gitem h3{font-size:18px;letter-spacing:-.01em;margin:0} .gitem .ampel{font-size:14px}
+.referbox{display:grid;gap:10px;background:var(--accent-soft);border-radius:14px;padding:16px}
+.rv .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rv .qcard.area{border-left:6px solid transparent}
+.reqbox{background:var(--surface-2);border-radius:14px;padding:16px 18px;display:grid;gap:8px}
+.boxlabel{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--accent)} .reqbox .boxlabel{margin:0;color:var(--muted)}
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px} .chip{background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:2px 10px;font-size:13.5px;font-weight:600}
+.withside{display:grid;grid-template-columns:minmax(0,820px) minmax(260px,320px);gap:28px;align-items:start}
+.withside .side{position:sticky;top:76px;display:grid;gap:14px}
+.glancecard h3{font-size:17px;margin:0} .glancecard .lights{grid-template-columns:1fr;gap:6px;font-size:14px}
+.side-dl{grid-template-columns:minmax(90px,110px) 1fr;font-size:13.5px}
+@media (max-width:1100px){ .withside{grid-template-columns:1fr} .withside .side{position:static} }
+.linkcall{grid-column:1/-1;background:var(--accent-soft);color:var(--accent-soft-ink);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:15px}
+.aboutpage{max-width:70ch;display:grid;gap:14px} .aboutpage h1{margin-bottom:4px} .aboutpage h2{font-size:24px;margin:22px 0 0} .aboutpage p{margin:0;line-height:1.6} .aboutpage .lead{font-size:20px;line-height:1.5}
+.aboutsteps{margin:0;padding-left:22px;display:grid;gap:12px} .aboutsteps li::marker{font-weight:700;color:var(--accent)} .aboutsteps p{color:var(--muted);margin-top:2px}
+.trybox{margin-top:18px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;gap:12px}
+.autobox.slim{display:block;padding:10px 16px;font-size:14.5px;font-weight:500}
+.autobox.empty{background:var(--surface);border:1.5px dashed var(--line-strong);color:var(--fg)}
+.qcard{padding:30px 32px;gap:14px;border-radius:20px;border-color:transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28)}
+.qcard textarea{min-height:76px}
+.qcard h3{font-size:28px;line-height:1.1;letter-spacing:-.025em}
+.qcard h3:focus{outline:none}
+.qcard .hint{font-size:14.5px}
+.stepnav{position:sticky;bottom:0;z-index:10;justify-content:space-between;padding:14px 0 16px;background:linear-gradient(to top,var(--bg) 72%,rgba(243,246,247,0))}
+.stepnav .btn{padding:13px 24px;font-size:16px}
+.formfoot{font-size:14px;color:var(--muted)} .formfoot .btn{padding:7px 14px;font-size:13.5px;font-weight:500}
+.banner{border-radius:14px;padding:14px 18px} .banner.info{border-color:transparent;padding:10px 16px} .banner.info b{display:inline;margin-right:6px}
+.tile{border-radius:14px} .tile .tl{font:600 13px var(--body);letter-spacing:0;text-transform:none}
+.evd{border-radius:12px} .ev{border-radius:12px}
+.ev .evs{font:500 12px var(--body)}
+details>summary{cursor:pointer;font-weight:600}
+.area{border-radius:16px;padding:22px 24px} .ahead h3{font-size:20px}
+.stageh{font-size:20px;margin-top:14px}
+.report{border-radius:20px;padding:40px}
+.toast{border-radius:999px;padding:12px 20px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#home"><span class="mark">FIN</span><span>Open Source Procurement Toolkit</span><span class="ver">V7</span></a>
+  <a class="brand" href="#home"><span class="mark">FIN</span><span class="bar" aria-hidden="true"></span><span>Open Source Procurement Toolkit</span><span class="ver">Prototype</span></a>
   <nav class="main" aria-label="Sections">
-    <a href="#home" data-nav="home">Assessment</a>
+    <a href="#home" data-nav="home">Toolkit</a>
     <a href="#about" data-nav="about">About</a>
     <a href="#sources" data-nav="sources">Sources</a>
   </nav>
@@ -267,10 +433,10 @@ const CROSSWALK_URL = "https://docs.google.com/spreadsheets/d/1V4qxOhuM4eDrB40tY
 
 // ---------- Stages of the documented pathway ----------
 const STAGES = [
-  {id:"project", n:1, name:"Researcher input",            owner:"Researcher / requester", blurb:"The research need, the transaction, and the project information. Objective signals are pre-populated from the repository; the researcher confirms or corrects them."},
-  {id:"review",  n:2, name:"Procurement review",          owner:"Procurement officer",    blurb:"Deployment context, cost, accessibility, privacy and contract blockers."},
-  {id:"provider",n:3, name:"Provider and contract review", owner:"Procurement officer with the provider", blurb:"Whether the counterparty can actually deliver source-level support."},
-  {id:"owner",   n:4, name:"Institutional ownership",     owner:"Procurement officer and unit lead", blurb:"Who owns the decision, its conditions and the review trigger."}
+  {id:"project", n:1, name:"Request",                     owner:"Requester", blurb:"The research need, the transaction, and the project information. Project information is read from the repository where a link is given; staff check what it means."},
+  {id:"review",  n:2, name:"Institutional review",        owner:"Institutional staff",    blurb:"Deployment context, cost, accessibility, privacy and contract blockers."},
+  {id:"provider",n:3, name:"Provider and contract review", owner:"Institutional staff with the provider", blurb:"Whether the counterparty can actually deliver source-level support."},
+  {id:"owner",   n:4, name:"Ownership and decision",      owner:"Institutional staff and unit lead", blurb:"Who owns the decision, its conditions and the review trigger."}
 ];
 const DOMAINS = {
   need:"Need and transaction", lic:"Licensing and legal", gov:"Governance", com:"Community", doc:"Documentation",
@@ -426,7 +592,7 @@ function classifyEntries(names, dirs){
     codeOfConduct: has(/^code[-_]?of[-_]?conduct(\.|$)/i), security: has(/^security(\.|$)/i), governance: has(/^governance(\.|$)/i),
     maintainers: has(/^(maintainers|authors|codeowners)(\.|$)/i), roadmap: has(/^roadmap(\.|$)/i), changelog: has(/^(changelog|changes|history|news|releases)(\.|$)/i),
     citation: has(/^citation(\.cff)?$/i), codemeta: has(/^codemeta\.json$/i), support: has(/^support(\.|$)/i), funding: has(/^funding(\.yml|\.yaml|\.md)?$/i),
-    docsDir: dirs.find(d => /^(docs?|documentation|wiki|manual)$/i.test(d)) || null,
+    docsDir: dirs.find(d => /^(docs?|documentation|wiki|manuals?|guides?|instructions|assembly[-_ ]?instructions|build[-_ ]?instructions)$/i.test(d)) || null,
     testsDir: dirs.find(d => /^(tests?|spec|__tests__|testing)$/i.test(d)) || null,
     dependabot: null, renovate: has(/^(renovate\.json5?|\.renovaterc(\.json)?)$/i), ciFile: has(/^(\.gitlab-ci\.yml|\.travis\.yml|azure-pipelines\.yml|jenkinsfile|\.drone\.yml|\.woodpecker\.ya?ml|appveyor\.yml|\.circleci)$/i),
     manifests: names.filter(n => MANIFESTS.includes(n) || /\.csproj$/i.test(n)),
@@ -490,7 +656,7 @@ async function fetchGitHub(ref, token){
   const sorted = cl.slice().sort((a,b)=>(b.contributions||0)-(a.contributions||0));
   const lastPage = contributors && contributors.__headers ? lastPageFromLink(contributors.__headers.link) : null;
   const people = {
-    contributorsCount: cl.length, contributorsCapped: cl.length >= 100, contributorsPages: lastPage,
+    contributorsCount: Array.isArray(contributors) ? cl.length : null, contributorsCapped: cl.length >= 100, contributorsPages: lastPage,
     topShare: total ? (sorted[0].contributions||0)/total : null,
     top3Share: total ? sorted.slice(0,3).reduce((a,c)=>a+(c.contributions||0),0)/total : null,
     recentAuthors: Array.isArray(commits) ? new Set(commits.map(c => (c.author && c.author.login) || (c.commit && c.commit.author && c.commit.author.email) || "?")).size : null
@@ -509,12 +675,15 @@ async function fetchGitHub(ref, token){
     opened180d: opened180 && typeof opened180.total_count === "number" ? opened180.total_count : null,
     merged180d: merged180 && typeof merged180.total_count === "number" ? merged180.total_count : null
   };
+  const licenseFile = await getJSON(base + "/license", H, errors, "license file");
+  const sbomResult = await getJSON(base + "/dependency-graph/sbom", H, errors, "dependency graph");
   const lic = repo.license && repo.license.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? repo.license.spdx_id : (repo.license ? "unrecognized" : null);
   const signals = {
     ok:true, source:"GitHub", host:"github.com", owner:ref.owner, repo:ref.repo, url: repo.html_url, fetchedAt: new Date().toISOString(),
     meta: { description: repo.description, homepage: repo.homepage, archived: !!repo.archived, disabled: !!repo.disabled, fork: !!repo.fork, createdAt: repo.created_at, pushedAt: repo.pushed_at, defaultBranch: repo.default_branch, stars: repo.stargazers_count, forks: repo.forks_count, watchers: repo.subscribers_count, topics: repo.topics||[], hasIssues: repo.has_issues, hasDiscussions: !!repo.has_discussions, hasWiki: repo.has_wiki, visibility: repo.visibility, language: repo.language },
-    license: { spdx: lic, name: repo.license ? repo.license.name : null, url: repo.license ? `${repo.html_url}/blob/${repo.default_branch}/LICENSE` : null, osi: lic ? OSI_SPDX.has(lic) : null, hardware: lic ? HW_SPDX.has(lic) : null },
+    license: { spdx: lic, name: repo.license ? repo.license.name : null, url: licenseFile && licenseFile.html_url || (Array.isArray(root) && root.find(e => /^(license|licence|copying)(\.|$)/i.test(e.name)) || {}).html_url || null, osi: lic ? OSI_SPDX.has(lic) : null, hardware: lic ? HW_SPDX.has(lic) : null },
     community: cp ? { health: cp.health_percentage, description: cp.description, documentation: cp.documentation } : null,
+    dependencies: normalizeDependencies(sbomResult, repo.html_url),
     files, people, activity, issues, scorecard: null, errors
   };
   signals.scorecard = await fetchScorecard("github.com", ref.owner, ref.repo, errors);
@@ -556,7 +725,7 @@ async function fetchGitLab(ref, token){
   const spdx = proj.license && proj.license.key ? normalizeGitLabLicense(proj.license.key) : null;
   const signals = {
     ok:true, source:"GitLab", host: ref.host, owner: ref.owner, repo: ref.repo, url: proj.web_url, fetchedAt: new Date().toISOString(),
-    meta: { description: proj.description, homepage: null, archived: !!proj.archived, fork: !!proj.forked_from_project, createdAt: proj.created_at, pushedAt: proj.last_activity_at, defaultBranch: proj.default_branch, stars: proj.star_count, forks: proj.forks_count, topics: proj.topics||[], hasIssues: proj.issues_enabled !== false, hasWiki: proj.wiki_enabled, visibility: proj.visibility },
+    meta: { description: proj.description, homepage: ((proj.description || "").match(/https?:\/\/[^\s)]+/) || [null])[0], archived: !!proj.archived, fork: !!proj.forked_from_project, createdAt: proj.created_at, pushedAt: proj.last_activity_at, defaultBranch: proj.default_branch, stars: proj.star_count, forks: proj.forks_count, topics: proj.topics||[], hasIssues: proj.issues_enabled !== false, hasWiki: proj.wiki_enabled, visibility: proj.visibility },
     license: { spdx, name: licKey, url: proj.license_url || null, osi: spdx ? OSI_SPDX.has(spdx) : null, hardware: spdx ? HW_SPDX.has(spdx) : null },
     community: null,
     files, people: { contributorsCount: cl.length, contributorsCapped: cl.length >= 100, topShare: total ? (sorted[0].commits||0)/total : null, top3Share: total ? sorted.slice(0,3).reduce((a,c)=>a+(c.commits||0),0)/total : null, recentAuthors: Array.isArray(commits) ? new Set(commits.map(c=>c.author_email||c.author_name)).size : null },
@@ -771,18 +940,19 @@ function computeRoute(c, S, answers){
   const a = (q) => answers && answers[q] ? answers[q].verdict : null;
   if(c.activity === "commissioned") t.push({ kind:"clarify", text:"Commissioned development: clarify scope before setting the route." });
   if(c.sensitiveData) t.push({ kind:"trigger", text:"The software or hardware handles sensitive or personal data.", refer:"privacy / data protection" });
-  if(c.externalService) t.push({ kind:"trigger", text:"An external shared service or provider will host or access institutional systems.", refer:"information security" });
+  if(c.institutionWide) t.push({ kind:"trigger", text:"Institution-wide or externally hosted systems (risks step).", refer:"information security" });
+  else if(c.hostingRequested) t.push({ kind:"trigger", text:"External hosting requested (step 2): a provider would run the service.", refer:"information security" });
   if(c.materialDependency) t.push({ kind:"trigger", text:"The project is a material dependency for the research or unit." });
   if(c.clinical) t.push({ kind:"trigger", text:"Clinical or physical-safety relevance declared.", refer:"specialist safety / clinical review" });
   else if(c.clinicalUnknown) t.push({ kind:"follow-up", text:"Clinical or safety relevance not yet known; confirm before the decision." });
-  if(c.kind !== "software" || c.hardwareWork) t.push({ kind:"trigger", text:"Physical hardware: fabrication, acceptance and safety questions apply." });
+  if(c.kind !== "software" || c.hardwareWork) t.push({ kind:"follow-up", text:"Physical hardware: confirm fabrication, acceptance and safety arrangements before the decision." });
   if(S && S.ok){
     if(!S.license.spdx) t.push({ kind:"baseline", text:"No license detected in the repository." });
     else if(S.license.spdx === "unrecognized") t.push({ kind:"baseline", text:"License file present but not recognised; legal reading needed.", refer:"legal" });
     else if(!S.license.osi && !S.license.hardware) t.push({ kind:"baseline", text:`License ${S.license.spdx} is not on the OSI-approved list used here.`, refer:"legal" });
     if(S.meta.archived) t.push({ kind:"baseline", text:"Upstream repository is archived." });
     const d = daysSince(S.meta.pushedAt); if(d != null && d > 365) t.push({ kind:"baseline", text:`No activity for ${d} days.` });
-    if(!S.files.security) t.push({ kind:"baseline", text:"No vulnerability disclosure policy found." });
+    if(!S.files.security) t.push({ kind:"follow-up", text:"No security policy found: ask the project how security problems are reported." });
     const v = S.scorecard && S.scorecard.checks && S.scorecard.checks["Vulnerabilities"]; if(v && v.score != null && v.score >= 0 && v.score < 7) t.push({ kind:"baseline", text:`Scorecard reports known vulnerabilities (${v.score}/10).` });
     if(S.people.topShare != null && S.people.topShare > 0.8 && (S.people.contributorsCount||0) < 10) t.push({ kind:"baseline", text:"Contribution history concentrated in one person." });
   }
@@ -791,36 +961,38 @@ function computeRoute(c, S, answers){
   return { route, triggers: t };
 }
 // ---------- The ten researcher questions (the portal's instrument) ----------
-const SUPPORT = [["none","No purchase / assistance identifying options"],["maintenance","Maintenance or support"],["hosting","External hosting / service"],["development","Development / modification"],["equipment","Physical equipment / fabrication"],["funding","Upstream funding"],["training","Training / implementation"]];
+const SUPPORT = [["none","No purchase / assistance identifying options"],["maintenance","Maintenance or support"],["hosting","External hosting / service"],["development","Development / modification"],["equipment","Physical equipment / fabrication"],["funding","Fund an ongoing open-source project"],["training","Training / implementation"]];
 const DATA_OPTS = [["public","Public / non-sensitive"],["internal","Internal / confidential"],["personal","Personal or sensitive"],["regulated","Regulated (health, student records, export-controlled)"]];
 const SYSTEMS_OPTS = [["local","Local team use"],["shared","Shared or departmental service"],["institutional","Institution-wide or externally hosted"]];
-const IMPACT_OPTS = [["low","Low"],["moderate","Moderate"],["high","High"]];
+const IMPACT_OPTS = [["low","Low: work can continue with an easy workaround"],["moderate","Moderate: delays or repeat work"],["high","High: essential service, major loss or safety consequences"]];
 const CLINICAL_OPTS = [["unknown","Unknown"],["no","No"],["yes","Yes"]];
 const TYPE_OPTS = [["software","Software"],["hardware","Hardware"],["both","Software and hardware"],["service","Service"]];
 
 const TEN = [
-  { n:1, key:"objective",  q:"What is the research objective?", label:"Research goal", hint:"Describe the intended outcome and how it will be evaluated. A shortened version of this response is used as the assessment title.", xw:["Q01"] },
-  { n:2, key:"rationale",  q:"Why is an open-source approach appropriate?", label:"Rationale and alternatives considered", hint:"Relevant considerations may include reproducibility, adaptation, repair, cost or continuity. Briefly note any existing tools or alternatives considered.", xw:["Q01","Q38","Q39"] },
+  { n:1, key:"objective",  q:"What is the research objective?", label:"Research goal", hint:"The outcome you want, in one sentence", xw:["Q01"] },
+  { n:2, key:"rationale",  q:"How will you use it, and why choose open source?", label:"Intended use, research fit and alternatives", hint:"Who will use it, and why this instead of the alternatives", xw:["Q01","Q38","Q39"] },
   { n:3, key:"candidate",  q:"What software or hardware are you considering?", xw:["Q02","Q37"] },
   { n:4, key:"use",        q:"What is the intended use?", label:"Use and operating context", hint:"Who will use it? What must it work with? For hardware, describe fabrication, calibration, repair or physical use. Mention existing open-source tools where relevant.", xw:["Q34","Q35","Q36","Q37","Q57"] },
-  { n:5, key:"support",    q:"What institutional support or expenditure is required?", hint:"Select all that apply. These selections determine the relevant review areas.", xw:["Q02","Q26","Q41","Q48","Q53","Q54","Q55","Q61"] },
-  { n:6, key:"exposure",   q:"What are the potential consequences of failure or misuse?", xw:["Q31","Q33","Q52","Q58"] },
-  { n:7, key:"licensing",  q:"Are the licensing and usage rights suitable?", label:"License, design rights and known obligations", hint:"Identify the license and permission to use, modify, distribute or fabricate. Include dependency obligations. Unknown is acceptable and creates a follow-up.", xw:["Q03","Q04","Q05","Q06","Q07","Q53"], auto:true },
-  { n:8, key:"maintenance",q:"What maintenance and continuity arrangements are available?", label:"Available support and continuity", hint:"Name actual maintainer / supplier availability and your team's capacity. Explain what happens if support or funding stops.", xw:["Q08","Q10","Q14","Q16","Q23","Q24","Q25","Q26","Q27","Q43","Q44","Q45","Q46","Q47"], auto:true },
-  { n:9, key:"resources",  q:"What resources and validation procedures are required?", label:"Resources, cost and acceptance", hint:"Estimate staff effort and lifecycle cost. Include practical testing, documentation, accessibility and hardware acceptance where relevant. Unknown is acceptable.", xw:["Q18","Q19","Q20","Q21","Q22","Q28","Q29","Q30","Q32","Q48","Q49","Q50","Q51","Q57"], auto:true },
-  { n:10,key:"contact",    q:"Who is responsible for coordinating this request?", label:"Research team contact and responsible unit", hint:"Identify the responsible person or role and their unit. This information is recorded in the downloaded record only; no notification is sent.", xw:["Q49","Q59","Q60","Q62"] }
+  { n:5, key:"support",    q:"What help do you need from your institution?", hint:"Select all that apply. Choose no purchase if you only need advice.", xw:["Q02","Q26","Q41","Q48","Q53","Q54","Q55","Q61"] },
+  { n:6, key:"exposure",   q:"Determining the risks", xw:["Q31","Q33","Q52","Q58"] },
+  { n:7, key:"licensing",  q:"Check the project information: license", label:"License, design rights and known obligations", hint:"Identify the license and permission to use, modify, distribute or fabricate. Include dependency obligations. Unknown is acceptable and creates a follow-up.", xw:["Q03","Q04","Q05","Q06","Q07","Q53"], auto:true },
+  { n:8, key:"maintenance",q:"Check the project information: maintenance", label:"Available support and continuity", hint:"Name actual maintainer / supplier availability and your team's capacity. Explain what happens if support or funding stops.", xw:["Q08","Q10","Q14","Q16","Q23","Q24","Q25","Q26","Q27","Q43","Q44","Q45","Q46","Q47"], auto:true },
+  { n:9, key:"resources",  q:"Have you already used this software or hardware in the past?", label:"Resources, cost and acceptance", hint:"Estimate staff effort and lifecycle cost. Include practical testing, documentation, accessibility and hardware acceptance where relevant. Unknown is acceptable.", xw:["Q18","Q19","Q20","Q21","Q22","Q28","Q29","Q30","Q32","Q48","Q49","Q50","Q51","Q57"], auto:true },
+  { n:10,key:"contact",    q:"Who is submitting this request?", label:"Research team contact and responsible unit", hint:"Person or role, and unit. No notification is sent.", xw:["Q49","Q59","Q60","Q62"] }
 ];
 
-function emptyForm(){ return { objective:"", rationale:"", candidate:"", type:"software", version:"", repoUrl:"", use:"", support:[], data:"public", systems:"local", impact:"moderate", clinical:"unknown", licensing:"", maintenance:"", resources:"", contact:"", drafts:{} }; }
+function emptyForm(){ return { objective:"", rationale:"", candidate:"", type:"software", version:"", repoUrl:"", use:"", support:[], data:"public", systems:"local", impact:"moderate", clinical:"unknown", licensing:"", maintenance:"", resources:"", contact:"", deliverable:"", provider:"", budget:"", localTested:"", testNotes:"", drafts:{} }; }
 
 // Derive the flags the route logic uses from the form
 function formToContext(f){
   const sup = new Set(f.support||[]);
   return {
     kind: f.type === "both" ? "both" : f.type === "hardware" ? "hardware" : "software",
-    activity: sup.has("development") ? "commissioned" : (sup.has("maintenance") || sup.has("hosting") || sup.has("training") || sup.has("funding")) ? "services" : "reuse",
+    activity: sup.has("development") ? "commissioned" : (sup.has("maintenance") || sup.has("hosting") || sup.has("training")) ? "services" : sup.has("funding") ? "funding" : "reuse",
     sensitiveData: f.data && f.data !== "public",
     externalService: f.systems === "institutional" || sup.has("hosting"),
+    institutionWide: f.systems === "institutional",
+    hostingRequested: sup.has("hosting"),
     materialDependency: f.impact === "high",
     clinical: f.clinical === "yes",
     clinicalUnknown: f.clinical === "unknown",
@@ -833,6 +1005,8 @@ function draftAnswers(S){
   if(!S || !S.ok) return {};
   const L = S.license, A = S.activity, P = S.people, F = S.files, I = S.issues, sc = S.scorecard; const d = daysSince(S.meta.pushedAt);
   const lic = [];
+  lic.push(`License classification: ${licenseClass(L.spdx)}.`);
+  if(L.url) lic.push(`License text: ${L.url}`);
   if(L.spdx && L.spdx !== "unrecognized") lic.push(`License detected: ${L.spdx}${L.name && L.name !== L.spdx ? ` (${L.name})` : ""}${L.osi ? ", OSI-approved" : L.hardware ? ", an open hardware/content license" : ", not on the OSI list used here"}.`);
   else if(L.spdx === "unrecognized") lic.push("A license file exists but the host could not identify it; it needs reading.");
   else lic.push("Unknown: no license detected in the repository; license and intended-use obligations need review.");
@@ -843,7 +1017,7 @@ function draftAnswers(S){
 
   const m = [];
   m.push(S.meta.archived ? "The upstream repository is archived (read-only)." : d == null ? "" : `Last activity ${d} days ago${A.commits90d != null ? `, ${A.commits90d}${A.commits90dCapped?"+":""} commits in the last 90 days` : ""}.`);
-  if(A.latestRelease) m.push(`Latest release ${A.latestRelease.tag || A.latestRelease.name} on ${fmtDate(A.latestRelease.date)}; ${A.releasesLastYear} release${A.releasesLastYear===1?"":"s"} in the last 12 months.`); else if(A.latestTag) m.push(`No releases published; latest tag ${A.latestTag}.`); else m.push("No releases found.");
+  if(A.latestRelease) m.push(`Latest release ${A.latestRelease.tag || A.latestRelease.name} on ${fmtDate(A.latestRelease.date)}; ${A.releasesLastYear} release${A.releasesLastYear===1?"":"s"} in the last 12 months.`); else if(A.latestTag) m.push(`No releases published; latest tag ${A.latestTag}.`); else m.push("No release evidence retrieved; this does not establish that releases are absent.");
   if(P.contributorsCount != null) m.push(`${P.contributorsCount}${P.contributorsCapped?"+":""} contributors; the top contributor accounts for ${pct(P.topShare)} of counted contributions${P.recentAuthors != null ? `; ${P.recentAuthors} distinct authors in the last 90 days` : ""}.`);
   if(I.closed180d != null) m.push(`${I.opened180d ?? "—"} issues opened and ${I.closed180d} closed in the last 180 days${I.merged180d != null ? `; ${I.merged180d} pull requests merged` : ""}.`);
   if(F.governance || F.maintainers) m.push(`Governance or maintainer documentation present (${[F.governance, F.maintainers].filter(Boolean).join(", ")}).`); else m.push("No governance or maintainers file found; decision authority needs asking.");
@@ -853,8 +1027,8 @@ function draftAnswers(S){
   const r = [];
   const docs = [F.readme && "README", F.contributing && "CONTRIBUTING", F.docsDir && F.docsDir + "/", F.changelog && "changelog"].filter(Boolean);
   r.push(docs.length ? `Documentation present: ${docs.join(", ")}.` : "No standard documentation files found.");
-  r.push(F.workflows && F.workflows.length ? `Continuous integration configured (${F.workflows.length} workflow${F.workflows.length===1?"":"s"})${F.testsDir ? " and a tests folder is present" : ""}.` : F.testsDir ? "A tests folder is present but no CI configuration was found." : "No tests or CI configuration found.");
-  r.push(F.security ? "A security policy (vulnerability disclosure route) is published." : "No security policy found; there is no documented route to report vulnerabilities.");
+  r.push(F.workflows && F.workflows.length ? `Continuous integration configured (${F.workflows.length} workflow${F.workflows.length===1?"":"s"})${F.testsDir ? " and a tests folder is present" : ""}.` : F.testsDir ? "A tests folder is present but no CI configuration was found." : "No tests or CI configuration detected in the inspected paths; this does not establish that the project is untested.");
+  r.push(F.security ? "A security policy (vulnerability disclosure route) is published." : "No security policy detected in the inspected paths; other reporting routes may exist.");
   if(sc){ const low = Object.entries(sc.checks).filter(([k,v]) => v.score != null && v.score >= 0 && v.score < 4).map(([k]) => k); r.push(`OpenSSF Scorecard ${sc.score != null ? sc.score.toFixed(1) : "—"}/10${low.length ? ` (low: ${low.join(", ")})` : ""}.`); }
   if(F.dependabot || F.renovate) r.push("Automated dependency updates are configured.");
   r.push("Still to estimate: staff effort, lifecycle cost including exit, and acceptance tests" + (F.hardware && F.hardware.length ? " including fabrication, calibration and safety checks" : "") + ".");
@@ -865,7 +1039,7 @@ function draftAnswers(S){
 // Each area bundles the crosswalk questions it stands on; the officer marks the area, not the questions.
 const AREAS = [
   { id:"need", name:"Need and fit", always:true, from:[1,2,4], xw:["Q01","Q02","Q36","Q37","Q38","Q39","Q40"],
-    check:"The need is stated in the researcher's own terms, alternatives were considered, and the project fits the platforms, languages and users described." },
+    check:"The need is stated in the requester's own terms, alternatives were considered, and the project fits the platforms, languages and users described." },
   { id:"licensing", name:"Licensing and rights", always:true, from:[7], xw:["Q03","Q04","Q05","Q06","Q07","Q53"],
     check:"The license is identified and allows the intended use, modification, distribution or fabrication; dependency and contribution obligations are understood.",
     specialist:(x,S) => S && S.ok && (!S.license.spdx || S.license.spdx === "unrecognized" || (!S.license.osi && !S.license.hardware)) ? "legal" : null },
@@ -874,25 +1048,59 @@ const AREAS = [
   { id:"security", name:"Security and dependencies", always:true, from:[9], xw:["Q28","Q29","Q30","Q32","Q50","Q51"],
     check:"There is a route to report vulnerabilities, releases and dependencies are kept current, and known vulnerabilities are handled.",
     specialist:(x) => x.externalService ? "information security" : null },
-  { id:"privacy", name:"Privacy and data protection", when:(x) => x.sensitiveData, from:[6], xw:["Q31","Q52"],
+  { id:"privacy", why:"Applies because the data involved is not public.", name:"Privacy and data protection", when:(x) => x.sensitiveData, from:[6], xw:["Q31","Q52"],
     check:"Personal or sensitive data is identified, the processing and any provider access are documented, and the data protection process has been engaged.", specialist:() => "privacy / data protection" },
-  { id:"accessibility", name:"Accessibility", when:(x,f) => f.systems !== "local", from:[4,6], xw:["Q33"],
+  { id:"clinical", why:"Applies because the software is declared for clinical or safety-critical use.", name:"Clinical use", when:(x) => x.clinical && !x.hardwareWork, from:[6], xw:[],
+    check:"The intended clinical use is described; whether the software counts as a regulated medical device is assessed by a named reviewer; validation and patient-safety responsibilities are agreed before use.",
+    specialist:() => "clinical / regulatory review" },
+  { id:"accessibility", why:"Applies because the service is shared beyond the requesting team.", name:"Accessibility", when:(x,f) => f.systems !== "local", from:[4,6], xw:["Q33"],
     check:"Users beyond the research team can use the interface; accessibility evidence or a roadmap exists.", specialist:() => "accessibility" },
-  { id:"provider", name:"Provider and contract", when:(x,f) => (f.support||[]).some(k => ["maintenance","hosting","development","training","funding"].includes(k)), from:[5], xw:["Q26","Q41","Q52","Q54","Q55","Q56","Q61"],
+  { id:"funding", stage:3, why:"Applies because funding for an ongoing project was requested.", name:"Project funding contribution", when:(x,f) => (f.support||[]).includes("funding"), from:[5], xw:["Q44","Q55","Q61"],
+    check:"Confirm the recipient or fiscal host, amount and period, the project’s value to the institution, and whether funding is unrestricted or for a stated purpose. Agree proportionate reporting and identify the appropriate institutional funding route. Do not assume a software licence, service-level agreement or commissioned deliverable is being purchased.", specialist:() => "finance / research support" },
+  { id:"provider", stage:3, why:"Applies because paid work by a provider was requested.", name:"Provider and contract", when:(x,f) => (f.support||[]).some(k => ["maintenance","hosting","development","training"].includes(k)), from:[5], xw:["Q26","Q41","Q52","Q54","Q55","Q56","Q61"],
     check:"There is a signable counterparty with source-level capability, the scope of support and system access is defined, and contract terms (indemnity, liability, IP, warranty) do not block the case.", specialist:() => "contracts / legal" },
-  { id:"hardware", name:"Hardware fabrication, acceptance and safety", when:(x,f) => x.hardwareWork || x.clinical || x.clinicalUnknown && x.hardwareWork, from:[3,4,5,6], xw:["Q57","Q58","Q59","Q60"],
+  { id:"hardware", why:"Applies because the request involves physical hardware.", name:"Hardware fabrication, acceptance and safety", when:(x,f) => x.hardwareWork, from:[3,4,5,6], xw:["Q57","Q58","Q59","Q60"],
     check:"The device can be specified, fabricated and accepted; physical safety and any clinical authorisation have a named reviewer; institutional mechanisms and the TTO allow the procurement.",
     specialist:(x) => x.clinical ? "specialist safety / clinical review" : x.clinicalUnknown ? "safety review (clinical relevance to confirm)" : null },
-  { id:"cost", name:"Cost and institutional capacity", when:(x,f) => (f.support||[]).some(k => k !== "none") || x.materialDependency, from:[5,9], xw:["Q48","Q49"],
+  { id:"cost", why:"Applies because spending was requested or the impact of failure is high.", name:"Cost and institutional capacity", when:(x,f) => (f.support||[]).some(k => k !== "none") || x.materialDependency, from:[5,9], xw:["Q48","Q49"],
     check:"Lifecycle cost including exit is estimated, and the institution can operate and support it after the grant." },
-  { id:"ownership", name:"Ownership and review", always:true, from:[10], xw:["Q62","Q49"],
+  { id:"ownership", stage:4, name:"Ownership and review", always:true, from:[10], xw:["Q62","Q49"],
     check:"A named owner holds the decision and its conditions; post-award obligations and a review trigger are recorded." }
 ];
-const AREA_VERDICTS = [["ok","Sufficient"],["followup","Needs follow-up"],["refer","Refer to specialist"],["na","Not applicable"]];
-const AREA_VLABEL = Object.fromEntries(AREA_VERDICTS);
+const AREA_VERDICTS = [["ok","Approve"],["followup","Flag"],["refer","Refer to specialist"]];
+const AREA_VLABEL = Object.assign({ na:"Not applicable" }, Object.fromEntries(AREA_VERDICTS));
+// Review areas grouped by who would normally check them. One screen and one verdict per group.
+const REVIEW_GROUPS = [
+  { id:"need",       name:"Need and cost",               areas:["need","cost"],                      to:"other",    facts:["rationale","support","deliverable","budget","used"] },
+  { id:"legal",      name:"License and contract",        areas:["licensing","provider","funding"],   to:"legal",    facts:["project","support","deliverable","provider","budget"] },
+  { id:"security",   name:"Security and data",           areas:["security","privacy","clinical"],    to:"security", facts:["data","systems","impact","clinical"] },
+  { id:"continuity", name:"Maintenance and continuity",  areas:["continuity","hardware"],            to:"other",    facts:["used","support","provider"] }
+];
+const SPECIALISTS = { legal:"the legal team", security:"information security", privacy:"data protection", clinical:"clinical and regulatory review", other:"a specialist" };
+function activeGroups(c){ const act = activeAreas(c); return REVIEW_GROUPS.map(g => Object.assign({}, g, { list: act.filter(a => g.areas.includes(a.id)) })).filter(g => g.list.length); }
+function groupVerdict(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].verdict) || ""; }
+function groupNote(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].note) || ""; }
+function setGroup(c, gid, patch){ const g = activeGroups(c).find(x => x.id === gid); if(!g) return; g.list.forEach(a => { c.answers[a.id] = Object.assign({}, c.answers[a.id], patch); }); persist(c); }
+function syncOwnership(c){ if(!activeAreas(c).some(a => a.id === "ownership")) return; const d = c.ownership.decision || "open"; c.answers.ownership = Object.assign({}, c.answers.ownership, { verdict: d === "open" ? "" : d === "refer" ? "refer" : d === "proceed" ? "ok" : "followup", note: c.ownership.conditions || "" }); }
+function referMailto(c, gid){
+  const g = activeGroups(c).find(x => x.id === gid); if(!g) return "";
+  c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[gid] || {}; const who = r.to || referDefault(g); const f = c.form;
+  const lines = [`Hello,`, ``, `Could you review the ${g.name.toLowerCase()} part of a request to support ${caseTitle(c)}?`, ``,
+    `Project: ${[f.candidate, f.repoUrl].filter(Boolean).join(" ")}`, `Submitted by: ${f.contact || "not given"}`,
+    `What is requested: ${f.deliverable || "not given"}`, `Provider or recipient: ${f.provider || "not given"}`, `Budget: ${f.budget || "not given"}`, ``,
+    `What needs your view:`].concat(g.list.map(a => `- ${a.name}: ${a.check}`))
+    .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean).length ? [``] : [])
+    .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean))
+    .concat(groupNote(c, g) ? [``, `Notes: ${groupNote(c, g)}`] : [])
+    .concat([``, `I can share the full request record. Thank you.`]);
+  return `mailto:${encodeURIComponent(r.email || "").replace(/%40/g,"@")}?subject=${encodeURIComponent(`Specialist review: ${caseTitle(c)} (${g.name.toLowerCase()})`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+}
+function openRefer(c, gid){ const u = referMailto(c, gid); if(u) window.location.href = u; }
 
-function activeAreas(c){ const x = formToContext(c.form); return AREAS.filter(a => a.always || (a.when && a.when(x, c.form))); }
-function inactiveAreas(c){ const act = new Set(activeAreas(c).map(a => a.id)); return AREAS.filter(a => !act.has(a.id)); }
+// Not reviewed in this version (removed with the accessibility and safety section).
+const RETIRED_AREAS = new Set(["accessibility"]);
+function activeAreas(c){ const x = formToContext(c.form); return AREAS.filter(a => !RETIRED_AREAS.has(a.id) && (a.always || (a.when && a.when(x, c.form)))); }
+function inactiveAreas(c){ const act = new Set(activeAreas(c).map(a => a.id)); return AREAS.filter(a => !RETIRED_AREAS.has(a.id) && !act.has(a.id)); }
 function areaSpecialist(a, c){ return a.specialist ? a.specialist(formToContext(c.form), c.signals) : null; }
 function areaEvidence(a, c){
   const E = c.evidence || {}; const items = []; const seen = new Set();
@@ -902,38 +1110,130 @@ function areaEvidence(a, c){
 function areaSignalSummary(a, c){
   const items = areaEvidence(a, c); if(!items.length) return null;
   const n = { ok:0, bad:0, mixed:0 }; items.forEach(i => { if(i.ok === true) n.ok++; else if(i.ok === false) n.bad++; else if(i.ok === "mixed") n.mixed++; });
-  return { count: items.length, ok: n.ok, bad: n.bad, mixed: n.mixed, state: n.bad ? "bad" : n.mixed ? "warn" : n.ok ? "ok" : "none" };
+  const L = lightOf(n);
+  return { count: items.length, ok: n.ok, bad: n.bad, mixed: n.mixed, state: L.state, word: L.word };
 }
-// ---------- Example request: Jupyter Notebook ----------
-// Illustrative snapshot of github.com/jupyter/notebook for the demo roles. It is NOT a live reading:
+// Traffic light for a set of rated signals. Proportional, so one gap among many positives is not red.
+// Green: at least three quarters of rated signals positive. Red: more than half missing or negative. Otherwise amber.
+function lightOf(n){
+  const rated = n.ok + n.bad + n.mixed; if(!rated) return { state:"none", word:"No signal" };
+  const state = n.ok / rated >= 0.75 ? "ok" : n.bad / rated > 0.5 ? "bad" : "warn";
+  return { state, word: n.ok === rated ? "Positive" : state === "ok" ? "Mostly positive" : state === "warn" ? "Mixed" : "Mostly gaps" };
+}
+function ampel(L, detail){ return `<p class="ampel ${L.state}"><i aria-hidden="true"></i><b>${h(L.word)}</b>${detail ? ` <span class="muted small">${h(detail)}</span>` : ""}</p>`; }
+function tilePlain(t){
+  const P = { "License":{ ok:"Has a recognised open license", warn:"License needs a closer look", bad:"No license found" },
+    "Activity":{ ok:"Actively maintained", warn:"Activity is slowing", bad:"No recent activity", none:"Activity unknown" },
+    "Maintainers":{ ok:"Work is shared among several people", warn:"Relies on a few people", bad:"Relies on one person", none:"Unknown" },
+    "Security":{ ok:"Has a way to report security problems", warn:"No way to report security problems", bad:"Has known security problems" },
+    "Documentation":{ ok:"Has a README and documentation", warn:"Has a README, but no separate documentation found", bad:"No README or documentation found" },
+    "OpenSSF Scorecard":{ ok:"Good score for security practices", warn:"Mixed score for security practices", bad:"Low score for security practices", none:"No security practices score" } };
+  return (P[t.label] && P[t.label][t.state]) || t.word;
+}
+function tilesLight(tiles){ const n = { ok:0, bad:0, mixed:0 }; tiles.forEach(t => { if(t.state === "ok") n.ok++; else if(t.state === "warn") n.mixed++; else if(t.state === "bad") n.bad++; }); return Object.assign(lightOf(n), { n, rated: n.ok+n.bad+n.mixed }); }
+function lightsList(tiles){ return `<ul class="lights">${tiles.map(t => `<li class="${t.state}"><i aria-hidden="true"></i><span>${h(tilePlain(t))}</span></li>`).join("")}</ul>`; }
+function glanceLine(c){ const S = c.signals; if(!S || !S.ok) return ""; const L = tilesLight(glanceTiles(S)); return ampel({ state:L.state, word:"Repository check: " + L.word.toLowerCase() }, `${L.n.ok} of ${L.rated} checks positive`); }
+function withSide(c, main){ const S = c.signals; return S && S.ok ? `<div class="withside">${main}<aside class="side">${projectGlance(c)}</aside></div>` : main; }
+function projectGlance(c, extra){
+  const S = c.signals; if(!S || !S.ok) return "";
+  const tiles = glanceTiles(S); const L = tilesLight(tiles);
+  return `<section class="card stack glancecard"><h3>The project at a glance</h3>${ampel(L, `${L.n.ok} of ${L.rated} checks positive`)}
+    ${lightsList(tiles)}
+    <p class="small muted">Based on information pulled automatically from the project's repository.</p>
+    <details data-evkey="glance" ${c.ui.ev.glance ? "open" : ""}><summary>Learn more</summary><div class="stack" style="padding-top:10px"><dl class="summary side-dl">${tiles.map(t => `<dt>${h(t.label)}</dt><dd>${h(t.value)}${t.sub ? `<br><span class="small muted">${h(t.sub)}</span>` : ""}</dd>`).join("")}</dl><p class="small muted">${S.example ? "Illustrative snapshot" : "Read " + h(fmtDate(S.fetchedAt)) + " from " + h(S.source)}${S.scorecard ? ` and OpenSSF Scorecard` : ""}${S.errors.length ? `; ${S.errors.length} call${S.errors.length===1?"":"s"} failed (<a href="#form" data-act="showlog">log</a>)` : ""}.</p><div id="fetchLogBox" class="log" hidden>${h(S.errors.join("\n"))}</div>${extra || ""}</div></details>
+  </section>`;
+}
+// ---------- Example request: JupyterHub ----------
+// Illustrative snapshot of github.com/jupyterhub/jupyterhub for the demo roles. It is NOT a live reading:
 // figures are plausible for the project but were not fetched. "Read live" replaces it with real signals.
 function mockSignals(){
   const ago = (d) => new Date(Date.now() - d*864e5).toISOString();
   const checks = { "Maintained":{score:10,reason:"30 commit(s) and 25 issue activity found in the last 90 days"}, "License":{score:10,reason:"license file detected"}, "Security-Policy":{score:10,reason:"security policy file detected"}, "CI-Tests":{score:10,reason:"all CI tests passed"}, "Code-Review":{score:8,reason:"most changes are reviewed"}, "Signed-Releases":{score:-1,reason:"no releases found in the release workflow"}, "Branch-Protection":{score:3,reason:"branch protection is not maximal"}, "Dependency-Update-Tool":{score:10,reason:"update tool detected"}, "Pinned-Dependencies":{score:4,reason:"dependencies not pinned by hash"}, "Vulnerabilities":{score:10,reason:"0 existing vulnerabilities detected"}, "SAST":{score:7,reason:"SAST tool detected"}, "Fuzzing":{score:0,reason:"project is not fuzzed"}, "Token-Permissions":{score:5,reason:"some workflow tokens have write permissions"}, "Binary-Artifacts":{score:10,reason:"no binaries found"}, "Dangerous-Workflow":{score:10,reason:"no dangerous workflow patterns detected"}, "Packaging":{score:10,reason:"packaging workflow detected"}, "Contributors":{score:10,reason:"project has contributors from several organizations"}, "CII-Best-Practices":{score:0,reason:"no effort to earn an OpenSSF best practices badge"} };
   Object.values(checks).forEach(c => { c.url = "https://github.com/ossf/scorecard/blob/main/docs/checks.md"; });
   return {
-    ok:true, example:true, source:"GitHub (example snapshot)", host:"github.com", owner:"jupyter", repo:"notebook", url:"https://github.com/jupyter/notebook", fetchedAt: ago(1),
-    meta: { description:"Jupyter Interactive Notebook", homepage:"https://jupyter-notebook.readthedocs.io", archived:false, disabled:false, fork:false, createdAt:"2015-04-09T00:00:00Z", pushedAt: ago(3), defaultBranch:"main", stars:12300, forks:5200, watchers:600, topics:["jupyter","notebook","jupyterlab"], hasIssues:true, hasDiscussions:true, hasWiki:false, visibility:"public", language:"Jupyter Notebook" },
-    license: { spdx:"BSD-3-Clause", name:"BSD 3-Clause \"New\" or \"Revised\" License", url:"https://github.com/jupyter/notebook/blob/main/LICENSE", osi:true, hardware:false },
-    community: { health: 100, description:"Jupyter Interactive Notebook", documentation:"https://jupyter-notebook.readthedocs.io" },
+    ok:true, example:true, source:"GitHub (example snapshot)", host:"github.com", owner:"jupyterhub", repo:"jupyterhub", url:"https://github.com/jupyterhub/jupyterhub", fetchedAt: ago(1),
+    meta: { description:"Multi-user Jupyter service", homepage:"https://jupyterhub.readthedocs.io", archived:false, disabled:false, fork:false, createdAt:"2015-04-09T00:00:00Z", pushedAt: ago(3), defaultBranch:"main", stars:12300, forks:5200, watchers:600, topics:["jupyter","notebook","jupyterlab"], hasIssues:true, hasDiscussions:true, hasWiki:false, visibility:"public", language:"JupyterHub" },
+    license: { spdx:"BSD-3-Clause", name:"BSD 3-Clause \"New\" or \"Revised\" License", url:"https://github.com/jupyterhub/jupyterhub/blob/main/LICENSE", osi:true, hardware:false },
+    community: { health: 100, description:"Multi-user Jupyter service", documentation:"https://jupyterhub.readthedocs.io" },
     files: { readme:"README.md", license:"LICENSE", contributing:"CONTRIBUTING.md", codeOfConduct:"CODE_OF_CONDUCT.md", security:"SECURITY.md", governance:null, maintainers:null, roadmap:null, changelog:"CHANGELOG.md", citation:null, codemeta:null, support:null, funding:null, docsDir:"docs", testsDir:null, dependabot:".github/dependabot.yml", renovate:null, ciFile:null, issueTemplate:".github/ISSUE_TEMPLATE", prTemplate:null, workflows:["build.yml","check-release.yml","docs.yml","enforce-label.yml","prep-release.yml","publish-release.yml","ui-tests.yml","update-snapshots.yml"], manifests:["package.json","pyproject.toml"], hardware:[], preCommit:".pre-commit-config.yaml" },
     people: { contributorsCount:100, contributorsCapped:true, contributorsPages:4, topShare:0.22, top3Share:0.48, recentAuthors:9 },
-    activity: { commits90d:41, commits90dCapped:false, releasesCount:10, releasesCapped:true, latestRelease:{ tag:"v7.4.5", name:"v7.4.5", date: ago(18), url:"https://github.com/jupyter/notebook/releases", prerelease:false }, latestTag:null, releasesLastYear:9 },
+    activity: { commits90d:41, commits90dCapped:false, releasesCount:10, releasesCapped:true, latestRelease:{ tag:"example-release", name:"Illustrative release", date: ago(18), url:"https://github.com/jupyterhub/jupyterhub/releases", prerelease:false }, latestTag:null, releasesLastYear:9 },
     issues: { open:420, closed180d:96, opened180d:131, merged180d:84 },
-    scorecard: { score:7.1, date: ago(2).slice(0,10), version:"v5", commit:"example", checks, url:"https://scorecard.dev/viewer/?uri=github.com/jupyter/notebook" },
+    scorecard: { score:7.1, date: ago(2).slice(0,10), version:"v5", commit:"example", checks, url:"https://scorecard.dev/viewer/?uri=github.com/jupyterhub/jupyterhub" },
     errors: []
   };
 }
-function mockCase(){
-  const c = newCase("https://github.com/jupyter/notebook", "Jupyter Notebook");
-  c.example = true;
+// ---------- Two further examples: both projects are invented, so no figures are attributed to a real project ----------
+const EXAMPLES = {
+  jupyterhub:{ title:"a managed JupyterHub service", note:"Fictional provider, budget and repository snapshot.", live:true },
+  hardware:{ title:"OpenFlexure microscopes for a teaching lab", note:"The supplier, budget and answers are fictional. Project information is read live from the OpenFlexure repository on GitLab.", live:true },
+  funding:{ title:"funding a project the group already uses for free", note:"Everything here is invented.", live:false }
+};
+function fictionalSignals(o){
+  const ago = (d) => new Date(Date.now() - d*864e5).toISOString();
+  const files = Object.assign({ readme:"README.md", license:"LICENSE", contributing:null, codeOfConduct:null, security:null, governance:null, maintainers:null, roadmap:null, changelog:null, citation:null, codemeta:null, support:null, funding:null, docsDir:null, testsDir:null, dependabot:null, renovate:null, ciFile:null, issueTemplate:null, prTemplate:null, workflows:[], manifests:[], hardware:[], preCommit:null }, o.files);
+  return { ok:true, example:true, fictional:true, source:"Invented example snapshot", host:"example.org", owner:"example", repo:o.repo, url:null, fetchedAt: ago(1),
+    meta: { description:o.description, homepage:null, archived:false, disabled:false, fork:false, createdAt:ago(o.ageDays), pushedAt: ago(o.pushedDays), defaultBranch:"main", stars:o.stars, forks:o.forks, watchers:o.forks, topics:[], hasIssues:true, hasDiscussions:false, hasWiki:false, visibility:"public", language:o.language },
+    license: o.license, community:null, files, people:o.people,
+    activity: { commits90d:o.commits90d, commits90dCapped:false, releasesCount:o.releases, releasesCapped:false, latestRelease:{ tag:o.tag, name:o.tag, date: ago(o.releaseDays), url:null, prerelease:false }, latestTag:null, releasesLastYear:o.releasesLastYear },
+    issues:o.issues, scorecard:null, errors:[] };
+}
+function exampleCase(kind){
+  const c = newCase("", ""); c.example = true; c.exampleKind = kind;
+  if(kind === "hardware"){
+    Object.assign(c.form, {
+      objective:"Six OpenFlexure microscopes for the biology teaching lab.",
+      rationale:"24 students a week. Commercial digital microscopes cost several times more and cannot be repaired in-house.",
+      candidate:"OpenFlexure Microscope", type:"hardware", version:"", repoUrl:"https://gitlab.com/openflexure/openflexure-microscope",
+      use:"",
+      support:["equipment","maintenance"], data:"public", systems:"local", impact:"moderate", clinical:"no",
+      deliverable:"Six assembled, calibrated microscopes and one year of repair support.",
+      provider:"Example Open Instruments (fictional supplier)",
+      budget:"EUR 5,400, one year",
+      localTested:"yes", testNotes:"We built one microscope last term.",
+      contact:"Teaching lab manager, Chemistry"
+    });
+    c.signals = null; c.evidence = {}; c.form.drafts = {}; c.ui.ev = {};
+    return c;
+  } else {
+    Object.assign(c.form, {
+      objective:"Keep the statistics library our group relies on maintained.",
+      rationale:"Eight researchers use it for every annual report. It has one maintainer, and switching tools would cost far more.",
+      candidate:"fieldstats (invented project)", type:"software", version:"3.x", repoUrl:"",
+      use:"",
+      support:["funding"], data:"public", systems:"local", impact:"moderate", clinical:"no",
+      deliverable:"EUR 5,000 a year for two years towards maintenance.",
+      provider:"The project's fiscal host (invented: Example Open Science Collective)",
+      budget:"EUR 10,000, two years",
+      localTested:"yes", testNotes:"In routine use since 2022.",
+      contact:"Principal investigator, Ecology group"
+    });
+    c.signals = fictionalSignals({ repo:"fieldstats", description:"Statistics for ecological field surveys", language:"Python", ageDays:2300, pushedDays:12, stars:540, forks:61, commits90d:19, releases:9, tag:"v3.4.0", releaseDays:75, releasesLastYear:3,
+      license:{ spdx:"MIT", name:"MIT License", url:null, osi:true, hardware:false },
+      files:{ contributing:"CONTRIBUTING.md", codeOfConduct:"CODE_OF_CONDUCT.md", changelog:"CHANGELOG.md", citation:"CITATION.cff", funding:".github/FUNDING.yml", docsDir:"docs", testsDir:"tests", workflows:["tests.yml"], manifests:["pyproject.toml"] },
+      people:{ contributorsCount:7, contributorsCapped:false, contributorsPages:1, topShare:0.86, top3Share:0.97, recentAuthors:1 },
+      issues:{ open:48, closed180d:14, opened180d:22, merged180d:11 } });
+  }
+  c.evidence = deriveEvidence(c.signals);
+  const d = draftAnswers(c.signals); c.form.drafts = d; c.form.licensing = d.licensing; c.form.maintenance = d.maintenance; c.form.resources = d.resources;
+  c.ui.ev = {};
+  return c;
+}
+function mockCase(kind){
+  if(kind === "hardware" || kind === "funding") return exampleCase(kind);
+  const c = newCase("https://github.com/jupyterhub/jupyterhub", "JupyterHub");
+  c.example = true; c.exampleKind = "jupyterhub";
   Object.assign(c.form, {
-    objective:"Provide a shared computational notebook environment for the graduate data-analysis course and for reproducible lab workflows.",
-    rationale:"Students and staff already use Jupyter; notebooks are the de facto format for sharing analyses and the lab's methods must be reproducible by others. Commercial hosted notebooks were considered but lock data into a vendor and cost per seat.",
-    candidate:"Jupyter Notebook", type:"software", version:"7.x", repoUrl:"https://github.com/jupyter/notebook",
-    use:"About 60 students and 12 researchers; runs on the department's Linux server behind single sign-on; must work with the HPC cluster's Python environments and the institutional storage. Local IT will deploy it; the course starts in February.",
-    support:["maintenance","training"], data:"internal", systems:"shared", impact:"moderate", clinical:"no",
-    contact:"Dr A. Example, Department of Earth Sciences"
+    objective:"A shared notebook service for the graduate data-analysis course.",
+    rationale:"60 students and 12 researchers already use Jupyter. Commercial notebooks lock in our data and charge per seat.",
+    candidate:"JupyterHub", type:"software", version:"", repoUrl:"https://github.com/jupyterhub/jupyterhub",
+    use:"",
+    support:["hosting","maintenance","training"], data:"internal", systems:"shared", impact:"moderate", clinical:"no",
+    deliverable:"A provider to host and run JupyterHub for 12 months.",
+    provider:"Example Research Hosting Ltd (fictional provider)",
+    budget:"EUR 12,000, 12 months",
+    localTested:"no", testNotes:"",
+    contact:"Course lead, Earth Sciences"
   });
   c.signals = mockSignals(); c.evidence = deriveEvidence(c.signals);
   const d = draftAnswers(c.signals); c.form.drafts = d; c.form.licensing = d.licensing; c.form.maintenance = d.maintenance; c.form.resources = d.resources;
@@ -974,11 +1274,11 @@ function detectGaps(S){
 
 function upstreamIssueText(c, gaps){
   const S = c.signals; const inst = (c.form.contact || "").split(",").slice(-1)[0].trim() || "our institution";
-  const title = gaps.length === 1 ? `Request from an institutional reviewer: ${gaps[0].title.toLowerCase()}` : `Request from an institutional reviewer: ${gaps.length} items that would ease procurement`;
+  const title = gaps.length === 1 ? `From an institutional user: ${gaps[0].title.toLowerCase()}` : `From an institutional user: ${gaps.length} items that would make institutional support easier`;
   const L = [];
-  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. The review found the project in good shape overall; the items below are what the procurement review could not find and would need before an institution can contract with the project.`, "");
+  L.push(`Hello,`, "", `${inst.charAt(0).toUpperCase() + inst.slice(1)} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall. The" : "The"} items listed at the end are information the review could not find in the repository. Not every item matters for every request, and some may already be covered somewhere we did not look.`, "");
+  L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `The sources we used to decide what information to look for are described at ${location.href.split("#")[0]}#about`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`, "", `Items that would help:`, "");
   gaps.forEach((g, i) => { L.push(`${i+1}. ${g.title}`, `   Why it matters: ${g.why}`, `   What would help: ${g.ask}`, ""); });
-  L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`);
   return { title, body: L.join("\n") };
 }
 
@@ -1004,102 +1304,177 @@ const DECISION = { proceed:"Proceed", "proceed-conditions":"Proceed with conditi
 const label = (opts, v) => (opts.find(o => o[0] === v) || [v, v])[1];
 
 function ctxOf(c){ return formToContext(c.form); }
-function caseTitle(c){ const o = (c.form.objective||"").trim(); if(o) return o.length > 70 ? o.slice(0, 67).replace(/\s+\S*$/,"") + "…" : o; return c.form.candidate || "Untitled assessment"; }
+function caseTitle(c){ const n = (c.form.candidate||"").trim(); if(n && !/^unknown$/i.test(n)) return n; const o = (c.form.objective||"").trim(); if(o) return o.length > 70 ? o.slice(0, 67).replace(/\s+\S*$/,"") + "…" : o; return "New request"; }
 function newCase(repoUrl, candidate){ const f = emptyForm(); f.repoUrl = repoUrl || ""; f.candidate = candidate || ""; return { createdAt: new Date().toISOString(), form: f, answers: {}, ownership: {}, signals: null, evidence: {}, ui: { filter:"all", open:{}, ev:{} } }; }
 
 // ---------- Router ----------
 function route(){
   const view = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.main a").forEach(a => a.removeAttribute("aria-current"));
-  const navKey = ["form","report","review"].includes(view) ? "home" : view;
+  const navKey = ["form","report","review","dependencies","done","reviewdone"].includes(view) ? "home" : view;
   const na = document.querySelector(`nav.main a[data-nav="${navKey}"]`); if(na) na.setAttribute("aria-current","page");
   const app = $("#app");
   if(view === "form" && CASE) app.innerHTML = viewForm(CASE);
   else if(view === "report" && CASE) app.innerHTML = viewReport(CASE);
   else if(view === "review" && CASE) app.innerHTML = viewReview(CASE);
+  else if(view === "dependencies" && CASE) app.innerHTML = viewDependencies(CASE);
+  else if(view === "dependencies" && window.opener) app.innerHTML = `<p class="muted">Loading the dependency analysis…</p>`;
+  else if(view === "done" && CASE) app.innerHTML = viewDone(CASE);
+  else if(view === "reviewdone" && CASE) app.innerHTML = viewReviewDone(CASE);
   else if(view === "about") app.innerHTML = viewAbout();
   else if(view === "sources") app.innerHTML = viewSources();
   else app.innerHTML = viewHome();
   window.scrollTo({ top: 0 });
 }
 window.addEventListener("hashchange", route);
+// Dependency tab handshake: the new tab asks its opener for the request; edits made there are sent back.
+window.addEventListener("message", (e) => {
+  const sameOrigin = e.origin === location.origin || (location.protocol === "file:" && (e.origin === "null" || e.origin === "file://"));
+  if(!sameOrigin || !e.data || typeof e.data !== "object") return;
+  if(e.data.type === "fin-deps-ready" && CASE && e.source) e.source.postMessage({ type:"fin-deps-case", data: JSON.stringify(CASE) }, (location.protocol === "file:" ? "*" : location.origin));
+  else if(e.data.type === "fin-deps-case" && e.source === window.opener && !CASE) importCase(e.data.data, "#dependencies");
+  else if(e.data.type === "fin-deps-edit" && CASE && CASE.signals && CASE.signals.dependencies){ const d = CASE.signals.dependencies; d.review = e.data.review || {}; d.context = e.data.context || ""; persist(CASE); }
+});
+if(location.hash === "#dependencies" && window.opener){ try { window.opener.postMessage({ type:"fin-deps-ready" }, (location.protocol === "file:" ? "*" : location.origin)); } catch(err){} }
 
 // ---------- Home: one input ----------
 function viewHome(){
-  return `
-  <section class="hero">
-    <p class="eyebrow">Fostering Innovation Network · pilot portal</p>
-    <h1>Make it easy for your institution to adopt and support open source</h1>
-    <p class="muted lead">Describe what you need. The toolkit checks the project and prepares the review.</p>
-    <div class="roles">
-      <a class="role" href="#home" data-act="role-researcher"><span class="eyebrow">I am a researcher</span><b>Describe a request</b><span class="small muted">See the form filled in for an example request: Jupyter Notebook for a graduate course. Then start your own.</span></a>
-      <a class="role" href="#home" data-act="role-reviewer"><span class="eyebrow">I am a reviewer</span><b>Review a request</b><span class="small muted">See the procurement review of the same example: the areas that apply, the signals, and the record.</span></a>
+  const EXS = [["jupyterhub","Managed JupyterHub hosting","A research team needs someone to host and maintain JupyterHub."],["hardware","OpenFlexure microscopes","A lab wants to buy microscopes built from open designs."]];
+  return `<section class="hero">
+    <h1>Help your institution fund the work that keeps open source reliable</h1>
+    <p class="lead wide">Open-source software and hardware designs are free to use. Research teams still need people to maintain software, run services, train users and build equipment.</p>
+    <p class="lead wide">This toolkit helps researchers ask for funding for that work and gives universities and research institutions a clear way to review those requests.</p>
+  </section>
+  <section class="choices">
+    <div class="choice dark">
+      <p class="forwho">For researchers</p>
+      <h2>I want to request support</h2>
+      <p>Tell us what you need and why. Add a project link, and we’ll fill in details we can find.</p>
+      <p><a class="btn go" href="#home" data-act="new-request">${CASE && !CASE.example ? "Continue my request" : "Start a request"}</a></p>
+      <p class="small">Download your report to share with your institution or attach to a funding proposal.</p>
     </div>
-    <form id="startForm" class="start">
-      <input type="url" id="startUrl" name="url" placeholder="Or paste your own repository link: https://github.com/org/project" aria-label="Repository link" autocomplete="off">
-      <button class="btn primary big" type="submit">Start</button>
-    </form>
-    <p class="small muted">GitHub, GitLab and Codeberg links work. <a href="#home" data-act="no-repo">No link yet? Start anyway</a>${HOSTED ? "" : ` · <a href="#home" data-act="token">Add a GitHub token</a>`}</p>
-    <div id="startExtra" class="card stack" hidden></div>
-    ${CASE && !CASE.example ? `<p><a class="btn" href="#form">Continue: ${h(caseTitle(CASE))}</a></p>` : ""}
+    <div class="choice">
+      <p class="forwho">For institutional staff</p>
+      <h2>I want to review a request</h2>
+      <p>See what the researcher needs, what it would cost and what you need to check, all in one place and in plain language.</p>
+      <p>${CASE && !CASE.example ? `<a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a>` : `<a class="btn primary" href="#home" data-act="example-review" data-ex="jupyterhub">Review an example request</a>`}</p>
+    </div>
   </section>
-  <section class="howto">
-    <div class="step"><span class="n">1</span><div><b>Researcher describes the request</b><p class="small muted">Licensing, maintenance and resources are drafted from the repository. Unknown is an acceptable answer.</p></div></div>
-    <div class="step"><span class="n">2</span><div><b>The route is set</b><p class="small muted">Light review when baseline evidence is sufficient; extended when data, systems, dependency or safety call for it.</p></div></div>
-    <div class="step"><span class="n">3</span><div><b>Reviewer works through the areas that apply</b><p class="small muted">Each area carries the researcher's answer, the repository signals, and a mark. Gaps can be flagged to the project owners.</p></div></div>
-  </section>
-  <p class="small muted">Nothing is stored in this browser or anywhere else. Download the record when you are done.</p>`;
+  <section class="stack" id="examples">
+    <h2 class="exh">Try an example</h2>
+    <div class="exgrid">${EXS.map(([k,n,d]) => `<div class="excard"><b>${h(n)}</b><p>${h(d)}</p><p class="exlinks"><a href="#home" data-act="example-request" data-ex="${k}">As a requester</a><a href="#home" data-act="example-review" data-ex="${k}">As a reviewer</a></p></div>`).join("")}</div>
+  </section>`;
 }
 function exampleBanner(c, role){
   if(!c.example) return "";
-  return `<div class="banner info"><b>Example request: Jupyter Notebook.</b> The answers and the repository snapshot are illustrative, not a live reading. ${!HOSTED ? `<a href="#" data-act="fetch">Read the repository live</a> · ` : ""}<a href="#${role === "reviewer" ? "form" : "review"}">Switch to the ${role === "reviewer" ? "researcher" : "reviewer"} view</a> · <a href="#home" data-act="start-own">Start your own request</a></div>`;
+  const ex = EXAMPLES[c.exampleKind] || EXAMPLES.jupyterhub;
+  return `<div class="banner info"><b>Example request: ${h(ex.title)}.</b> ${h(ex.note)} ${!HOSTED && ex.live ? `<a href="#" data-act="fetch">Read the repository live</a> · ` : ""}<a href="#${role === "reviewer" ? "form" : "review"}">Switch to the ${role === "reviewer" ? "request form" : "staff review"}</a> · <a href="#home" data-act="start-own">Start your own request</a></div>`;
 }
 
+const UPSTREAM_STEP = { n:11, key:"upstream", q:"Share this evaluation with the developers (optional)", xw:[] };
+// The request starts with the project and its link, then the requester describes their work.
+// Seven steps. A step can show more than one card (keys). The research objective is no longer asked.
+const RECORD_STEPS = [TEN[9], TEN[2], TEN[4], TEN[1], TEN[8], TEN[5], TEN[6], TEN[7]];
+const REQUEST_STEPS = [
+  { q:"Who is asking, and for which project", keys:["contact","candidate"] },
+  { q:"What help you need", keys:["support"] },
+  { q:"How you will use it and why", keys:["rationale","resources"] },
+  { q:"Risks", keys:["exposure"] },
+  { q:"License", keys:["licensing"], auto:true },
+  { q:"Maintenance", keys:["maintenance"], auto:true },
+  { q:"Share with the developers", keys:["upstream"] }
+];
+const WHY = {
+ objective:"Staff need to know what the request is for.",
+ rationale:"Shows the fit and the alternatives considered.",
+ candidate:"A project link lets the toolkit fill in the rest.",
+ support:"What the institution pays for or organises, and who does the work.",
+ exposure:"Decides which specialists need to help.",
+ licensing:"Staff check the terms fit your use.",
+ maintenance:"A starting point for discussing support and continuity.",
+ resources:"Earlier use shows it works for you.",
+ contact:"Someone to answer follow-up questions.",
+ upstream:"Institutions can only fund projects that publish a few basics. Telling maintainers what is missing helps them get there."
+};
+function guide(c){
+ const n=Math.max(0,Math.min(REQUEST_STEPS.length-1,c.ui.step||0));
+ return `<nav class="stepper" aria-label="Request steps"><ol>${REQUEST_STEPS.map((t,i)=>`<li><button type="button" data-gostep="${i}" class="${i<n?"done":i===n?"cur":""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${i+1}${t.auto && c.signals && c.signals.ok ? ` <span class="au">auto</span>` : ""}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${REQUEST_STEPS.length}. Answer what you know; gaps can be followed up.</p></nav>`;
+}
+function moveStep(c,n){c.ui.step=Math.max(0,Math.min(REQUEST_STEPS.length-1,n));route();document.querySelector('.qcard:not([hidden]) h3')?.focus();}
+// Questions that repository signals can inform (see deriveEvidence). Areas standing on none of them are not repository questions.
+const REPO_QS = new Set(["Q03","Q04","Q05","Q06","Q08","Q09","Q10","Q11","Q14","Q15","Q16","Q18","Q19","Q20","Q21","Q22","Q23","Q24","Q25","Q27","Q28","Q29","Q30","Q38","Q39","Q43","Q44","Q46","Q50","Q51","Q53","Q57"]);
+function areaRepoInformed(a){ return a.xw.some(q => REPO_QS.has(q)); }
+// Neutral signals (ok:null) are information, not a concern; only negative, mixed, illustrative or incomplete readings need review.
+function evidenceLabel(items,S,informed){
+ if(informed === false) return "Not a repository question";
+ if(!S || !S.ok || !items.length) return "No information available";
+ if(S.example || (S.errors||[]).length || items.some(i=>i.ok===false || i.ok==="mixed")) return "Needs review";
+ return "Information retrieved";
+}
+function signalWord(it){ return it.ok===true ? "positive" : it.ok===false ? "missing or negative" : it.ok==="mixed" ? "to check" : "for information"; }
+function autoSummary(c){
+  const S = c.signals;
+  if(!S || !S.ok) return "";
+  const read = ["license","activity","maintainers","security","docs"].concat(S.scorecard ? ["Scorecard"] : []);
+  const n = Object.values(c.evidence||{}).reduce((a,e) => a + (e.items||[]).filter(i => i.src !== "toolkit").length, 0);
+  const gaps = detectGaps(S).length; const R = computeRoute(ctxOf(c), S, {});
+  if((c.ui.step||0) > 0) return `<div class="autobox slim">✓ Done for you: ${n} signals read, steps 5 and 6 filled in, feedback drafted on ${gaps} gap${gaps===1?"":"s"}.</div>`;
+  return `<div class="autobox"><b>Done for you automatically</b><ul><li><span><b>Read:</b> ${h(read.join(", "))} (${n} signals).</span></li><li><span><b>Filled in:</b> steps 5 and 6.</span></li><li><span><b>Suggested:</b> ${R.route === "light" ? "lighter review" : R.route === "extended" ? "extended review" : "clarify scope first"}, ${activeAreas(c).length} review areas.</span></li><li><span><b>Drafted:</b> feedback to the developers on ${gaps} gap${gaps===1?"":"s"} (last step).</span></li></ul><span class="small muted">You write steps 1 to 4.</span></div>`;
+}
+function stageStrip(cur){ return `<nav class="pathway" aria-label="Where this request is in the pathway">${STAGES.map(s => { const on = cur.includes(s.n); return `<div class="step ${on?"cur":""}"><span class="n">${s.n}</span><b>${h(s.name)}</b><span class="small muted">${h(s.owner)}</span></div>`; }).join("")}</nav>`; }
+function evidenceLegend(){return `<p class="small muted"><b>Information retrieved</b>: found, not verified. <b>Needs review</b>: uncertain or incomplete. <b>No information available</b>: nothing found, not proof of absence. <b>Not a repository question</b>: depends on the request and your institution.</p>`;}
 // ---------- The form ----------
 function viewForm(c){
   const f = c.form, S = c.signals, E = c.evidence || {}; const x = ctxOf(c); const R = computeRoute(x, S, {});
-  const card = (t, body) => `<section class="card qcard" id="q${t.n}"><p class="eyebrow">${String(t.n).padStart(2,"0")}</p><h3>${h(t.q)}</h3>${body}</section>`;
-  const ta = (t, extra) => `<label class="field">${h(t.label)}${extra||""}<textarea data-f="${t.key}" rows="3">${h(f[t.key]||"")}</textarea><span class="hint">${h(t.hint)}</span></label>`;
-  const evFor = (t) => { const ids = t.xw.filter(id => E[id] && E[id].items && E[id].items.length); if(!ids.length) return ""; const items = []; const seen = new Set(); ids.forEach(id => E[id].items.forEach(it => { const k = it.label + it.value; if(it.src !== "toolkit" && !seen.has(k)){ seen.add(k); items.push(it); } })); return `<details class="evd" ${c.ui.ev[t.key] ? "open" : ""} data-evkey="${t.key}"><summary>What the repository shows <span class="muted">(${items.length} signals)</span></summary><div class="ev">${items.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span><span class="evs">${h(it.src)}</span></div>`).join("")}</div></details>`; };
+  const card = (t, body) => `<section class="card qcard" id="q${t.n}" ${REQUEST_STEPS[c.ui.step||0].keys.includes(t.key)?"":"hidden"}>${t.auto && t.key !== "resources" && c.signals && c.signals.ok ? `<p><span class="pill auto">Filled in for you</span></p>` : ""}<h3 tabindex="-1">${h(t.q)}</h3>${body}${["contact","candidate","support"].includes(t.key) ? "" : `<details class="small muted"><summary>Why we ask</summary><p style="padding-top:4px">${h(WHY[t.key])}</p></details>`}</section>`;
+  const ta = (t, extra) => `<label class="field">${extra||""}<textarea data-f="${t.key}" rows="3" aria-label="${h(t.label)}" placeholder="${h(t.hint)}">${h(f[t.key]||"")}</textarea></label>`;
+  const evFor = (t) => { const ids = t.xw.filter(id => E[id] && E[id].items && E[id].items.length); if(!ids.length) return ""; const items = []; const seen = new Set(); ids.forEach(id => E[id].items.forEach(it => { const k = it.label + it.value; if(it.src !== "toolkit" && !seen.has(k)){ seen.add(k); items.push(it); } })); return `<details class="evd" ${c.ui.ev[t.key] ? "open" : ""} data-evkey="${t.key}"><summary>Learn more: repository sources <span class="muted">(${items.length})</span></summary><div class="ev">${items.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span><span class="evs">${h(it.src)} · ${signalWord(it)}</span></div>`).join("")}</div></details>`; };
   const draftNote = (t) => f.drafts && f.drafts[t.key] ? (f[t.key] === f.drafts[t.key] ? `<span class="draft">Drafted from the repository on ${h(fmtDate(S && S.fetchedAt))}. Edit freely.</span>` : `<span class="draft">Edited. <a href="#form" data-act="redraft" data-key="${t.key}">Restore the repository draft</a></span>`) : "";
-  return `
+  return withSide(c, `
   <div class="formv">
     <header class="casehead">
-      <div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Assessment</p><h1 id="caseTitle" style="font-size:clamp(22px,3vw,30px)">${h(caseTitle(c))}</h1></div>
-      <div class="row"><a class="btn small primary" href="#report">Review the record</a></div>
-    </header>
+      <div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Request form</p><h1 id="caseTitle" style="font-size:clamp(22px,3vw,30px)">${h(caseTitle(c))}</h1></div>
+      </header>
     ${exampleBanner(c, "researcher")}
-    ${S && S.ok ? `<section class="glance">${glanceTiles(S).map(t => `<div class="tile ${t.state}"><span class="tl">${h(t.label)}</span><span class="tv">${h(t.value)}</span><span class="ts"><i></i>${h(t.word)}</span>${t.sub ? `<span class="tsub">${h(t.sub)}</span>` : ""}</div>`).join("")}</section><p class="small muted">${S.example ? "Illustrative snapshot" : "Read " + h(fmtDate(S.fetchedAt)) + " from " + h(S.source)}${S.scorecard ? ` and OpenSSF Scorecard` : ""}${S.errors.length ? `; ${S.errors.length} call${S.errors.length===1?"":"s"} failed (<a href="#form" data-act="showlog">log</a>)` : ""}. Licensing, maintenance and resources below were drafted from these signals.</p><div id="fetchLogBox" class="log" hidden>${h(S.errors.join("\n"))}</div>` : ""}
-    ${S && S.ok === false ? `<div class="banner warn"><b>Could not read the repository.</b> ${h((S.errors||[]).join(" "))} Answer the questions by hand, or fix the link in question 3.</div>` : ""}
+    ${stageStrip([1])}
+    ${guide(c)}
+    ${autoSummary(c)}
+    ${S && S.ok === false ? `<div class="banner warn"><b>Could not read the repository.</b> ${h((S.errors||[]).join(" "))} Answer the questions by hand, or check the link in step 1 and try again.</div>` : ""}
     ${f.repoUrl && HOSTED ? `<div class="banner info">This hosted copy cannot reach repository APIs, so nothing is drafted here. Open the toolkit from your own site to have licensing, maintenance and resources pre-filled.</div>` : ""}
 
+    ${card(TEN[9], `<label class="field"><input type="text" data-f="contact" aria-label="${h(TEN[9].label)}" value="${h(f.contact)}" placeholder="Name or role, and unit"></label>`)}
     ${card(TEN[0], ta(TEN[0]))}
     ${card(TEN[1], ta(TEN[1]))}
     ${card(TEN[2], `<div class="grid2">
-        <label class="field">Project / device / service<input type="text" data-f="candidate" value="${h(f.candidate)}" placeholder="Enter “Unknown” if not yet identified"><span class="hint">${S && S.ok && S.meta.description ? h(S.meta.description) : "Enter “Unknown” if a project or supplier has not yet been identified."}</span></label>
+        <label class="field urlfield" style="grid-column:1/-1">Project link<div class="row"><input type="url" data-f="repoUrl" id="repoUrlField" value="${h(f.repoUrl)}" placeholder="https://github.com/org/project">${HOSTED ? "" : `<button type="button" class="btn small" data-act="fetch" id="fetchBtn">${S && S.ok ? "Re-read" : "Read repository"}</button>`}</div></label>
+        ${S && S.ok ? "" : `<div class="linkcall"><b>Paste the project's link.</b> The toolkit then fills in steps 5 and 6, suggests the review and drafts a note to the developers.</div>`}
+                <label class="field">Project name<input type="text" data-f="candidate" value="${h(f.candidate)}" placeholder="Or “Unknown”"></label>
         <label class="field">Type<select data-f="type">${TYPE_OPTS.map(([k,v]) => `<option value="${k}" ${f.type===k?"selected":""}>${v}</option>`).join("")}</select></label>
-        <label class="field">Version / design revision, if known<input type="text" data-f="version" value="${h(f.version)}"></label>
-        <label class="field urlfield">Project / design URL, if available<div class="row"><input type="url" data-f="repoUrl" id="repoUrlField" value="${h(f.repoUrl)}" placeholder="https://github.com/org/project">${HOSTED ? "" : `<button type="button" class="btn small" data-act="fetch" id="fetchBtn">${S && S.ok ? "Re-read" : "Read repository"}</button>`}</div><span class="hint">A GitHub, GitLab or Codeberg link lets the toolkit draft the licensing, maintenance and resources answers.</span></label>
+        <label class="field">Version, if known<input type="text" data-f="version" value="${h(f.version)}"></label>
+
       </div>`)}
-    ${card(TEN[3], ta(TEN[3]))}
-    ${card(TEN[4], `<p class="small muted">${h(TEN[4].hint)}</p><div class="checks">${SUPPORT.map(([k,v]) => `<label class="check"><input type="checkbox" data-fs="${k}" ${(f.support||[]).includes(k)?"checked":""}><span>${v}</span></label>`).join("")}</div>`)}
+    ${card(TEN[4], `<div class="checks">${SUPPORT.map(([k,v]) => `<label class="check"><input type="checkbox" data-fs="${k}" ${(f.support||[]).includes(k)?"checked":""}><span>${v}</span></label>`).join("")}</div>
+      <label class="field">What should the institution fund?<textarea data-f="deliverable" rows="2" placeholder="Example: €5,000 for one year of maintenance of a tool we use for free">${h(f.deliverable||"")}</textarea></label>
+      <label class="field">Who provides it or receives the money?<input type="text" data-f="provider" value="${h(f.provider||"")}" placeholder="Supplier, project organisation, or Unknown"></label>
+      <label class="field">Estimated budget, staff time and period (if known)<input type="text" data-f="budget" value="${h(f.budget||"")}"></label>`)}
     ${card(TEN[5], `<div class="grid2">
         <label class="field">Data<select data-f="data">${DATA_OPTS.map(([k,v]) => `<option value="${k}" ${f.data===k?"selected":""}>${v}</option>`).join("")}</select></label>
         <label class="field">Systems<select data-f="systems">${SYSTEMS_OPTS.map(([k,v]) => `<option value="${k}" ${f.systems===k?"selected":""}>${v}</option>`).join("")}</select></label>
         <label class="field">Impact of failure<select data-f="impact">${IMPACT_OPTS.map(([k,v]) => `<option value="${k}" ${f.impact===k?"selected":""}>${v}</option>`).join("")}</select></label>
         <label class="field">Clinical / safety-critical<select data-f="clinical">${CLINICAL_OPTS.map(([k,v]) => `<option value="${k}" ${f.clinical===k?"selected":""}>${v}</option>`).join("")}</select></label>
       </div>
-      <div id="routeBox">${routeBanner(R)}</div>`)}
-    ${card(TEN[6], ta(TEN[6], draftNote(TEN[6])) + evFor(TEN[6]))}
-    ${card(TEN[7], ta(TEN[7], draftNote(TEN[7])) + evFor(TEN[7]))}
-    ${card(TEN[8], ta(TEN[8], draftNote(TEN[8])) + evFor(TEN[8]))}
-    ${card(TEN[9], `<label class="field">${h(TEN[9].label)}<input type="text" data-f="contact" value="${h(f.contact)}" placeholder="Name or role, unit"><span class="hint">${h(TEN[9].hint)}</span></label>`)}
-    <div class="row" style="justify-content:space-between"><p class="small muted">Nothing is stored. The record is yours to download.</p><div class="row"><a class="btn primary" href="#report">Review the record</a><button class="btn" data-act="export-md">Download Markdown</button></div></div>
-  </div>`;
+      <div id="routeBox">${routeBanner(R)}</div>
+      <details class="small"><summary>How is an extended review triggered?</summary><div class="stack" style="padding-top:8px"><p>Any one of these is enough. Otherwise a lighter review is suggested.</p><p><b>From your answers</b></p><ul style="margin:0;padding-left:18px"><li>Data is not public</li><li>Institution-wide or externally hosted systems, or external hosting requested</li><li>High impact of failure</li><li>Clinical or safety-critical use</li></ul><p><b>From the project's repository</b></p><ul style="margin:0;padding-left:18px"><li>No license, or one that is not recognised or not on the OSI list</li><li>Repository archived, or no activity for over a year</li><li>Known vulnerabilities (OpenSSF Scorecard)</li><li>One person wrote more than 80% of a project with fewer than ten contributors</li></ul><p class="muted">Physical hardware and a missing security policy add a follow-up question instead. Asking for development or modification work shows "Scope needs clarifying first".</p></div></details>`)}
+    ${card(TEN[6], `<p class="hint"><b>Nothing to answer here.</b></p>` + autoPanel(c,"licensing", licensePanel(S)))}
+    ${card(TEN[7], `<p class="hint"><b>Nothing to answer here.</b></p>` + autoPanel(c,"maintenance") + (S && S.ok ? dependencyCallout(S) : ""))}
+    ${card(TEN[8], `<div class="checks">${["yes","no"].map(v => `<label class="check"><input type="radio" name="localTested" data-f="localTested" value="${v}" ${f.localTested===v?"checked":""}>${v==="yes"?"Yes":"No"}</label>`).join("")}</div><label class="field">Notes (optional)<input type="text" data-f="testNotes" value="${h(f.testNotes||"")}"></label>`)}
+    ${card(UPSTREAM_STEP, renderUpstream(c, true))}
+    <div class="row stepnav"><button class="btn" data-act="step-back" ${!(c.ui.step||0)?"disabled":""}>Previous</button>${(c.ui.step||0)<REQUEST_STEPS.length-1?`<button class="btn primary" data-act="step-next">Next step</button>`:`<a class="btn primary" href="#done">Finish</a>`}</div>
+  </div>`);
 }
 function routeBanner(R){
   const main = R.triggers.filter(t => t.kind !== "follow-up"), fu = R.triggers.filter(t => t.kind === "follow-up");
-  return `<div class="banner route-${R.route}"><b>${R.route === "light" ? "Light review looks sufficient." : R.route === "extended" ? "This points to an extended review." : "Scope needs clarifying first."}</b> <span>${main.length ? "Because: " + main.map(t => h(t.text.replace(/\.$/,"")) + (t.refer ? ` (→ ${h(t.refer)})` : "")).join("; ") + "." : "No triggers from your answers or the baseline signals."}${fu.length ? " Follow-up: " + fu.map(t => h(t.text)).join(" ") : ""}</span></div>`;
+  return `<div class="banner route-${R.route}"><b>${R.route === "light" ? "A lighter review is suggested." : R.route === "extended" ? "This points to an extended review." : "Scope needs clarifying first."}</b> <span>${main.length ? "Because: " + main.map(t => h(t.text.replace(/\.$/,"")) + (t.refer ? ` (→ ${h(t.refer)})` : "")).join("; ") + "." : "No extended-review triggers identified from the available information. This is not an approval; institutional staff must confirm the scope and missing evidence."}${fu.length ? " Follow-up: " + fu.map(t => h(t.text)).join(" ") : ""}</span></div>`;
 }
 
 // At-a-glance tiles: status with a word beside each dot, never color alone
@@ -1113,69 +1488,142 @@ function glanceTiles(S){
   else t.push({ label:"Maintainers", value: `${P.recentAuthors ?? "—"} active authors`, state: P.recentAuthors >= 3 ? "ok" : P.recentAuthors >= 1 ? "warn" : "none", word: P.recentAuthors >= 3 ? "Several" : P.recentAuthors >= 1 ? "Few" : "Unknown", sub:"last 90 days" });
   const vuln = sc && sc.checks && sc.checks["Vulnerabilities"]; const vulnBad = vuln && vuln.score != null && vuln.score >= 0 && vuln.score < 7;
   t.push({ label:"Security", value: F.security ? "Policy present" : "No policy", state: vulnBad ? "bad" : F.security ? "ok" : "warn", word: vulnBad ? "Known vulnerabilities" : F.security ? "Disclosure route" : "No disclosure route", sub: (F.workflows && F.workflows.length ? `CI: ${F.workflows.length} workflow${F.workflows.length===1?"":"s"}` : "No CI found") + (vuln && !vulnBad && vuln.score >= 0 ? " · no known vulns" : "") });
-  const docs = [F.readme, F.contributing, F.codeOfConduct, F.docsDir].filter(Boolean).length;
-  t.push({ label:"Documentation", value: `${docs} of 4 basics`, state: docs >= 3 ? "ok" : docs >= 1 ? "warn" : "bad", word: docs >= 3 ? "Present" : docs >= 1 ? "Partial" : "Missing", sub: ["README","CONTRIBUTING","Code of conduct","docs/"].filter((_,i) => ![F.readme, F.contributing, F.codeOfConduct, F.docsDir][i]).map(x => "no " + x).join(", ") || "README, CONTRIBUTING, conduct, docs/" });
+  // Documentation only: a README, plus a documentation folder or a project website. Community files are not counted here.
+  const site = S.meta && S.meta.homepage; const extra = F.docsDir ? F.docsDir + "/" : site ? "project website" : null;
+  t.push({ label:"Documentation", value: [F.readme ? "README" : null, extra].filter(Boolean).join(" and ") || "None found", state: F.readme && extra ? "ok" : (F.readme || extra) ? "warn" : "bad", word: F.readme && extra ? "Present" : (F.readme || extra) ? "Partial" : "Missing", sub: F.readme && extra ? "" : !F.readme && !extra ? "no README, no documentation folder or website" : !F.readme ? "no README" : "no documentation folder or website found" });
   if(sc) t.push({ label:"OpenSSF Scorecard", value: sc.score != null ? sc.score.toFixed(1) + " / 10" : "—", state: sc.score == null ? "none" : sc.score >= 7 ? "ok" : sc.score >= 4 ? "warn" : "bad", word: sc.score == null ? "—" : sc.score >= 7 ? "Good" : sc.score >= 4 ? "Mixed" : "Low", sub: Object.entries(sc.checks).filter(([k,v]) => v.score != null && v.score >= 0 && v.score < 4).map(([k]) => k).slice(0,3).join(", ") || "no low checks" });
   else t.push({ label:"OpenSSF Scorecard", value:"No result", state:"none", word:"Not scored", sub:"Only github.com and gitlab.com projects are scored" });
   return t;
 }
 
-// ---------- Procurement officer review (areas switched on by the answers) ----------
+// ---------- Institutional staff review (areas switched on by the answers) ----------
+// ---------- Staff review: one screen per step, like the request form ----------
+function reviewSteps(c){
+  return [{ key:"overview", q:"The request at a glance", short:"Overview" }]
+    .concat(activeGroups(c).map(g => ({ key:"group:"+g.id, q:g.name, short:g.name, g })))
+    .concat([{ key:"decision", q:"Record the decision", short:"Decision" }]);
+}
+function moveReviewStep(c,n){ const L = reviewSteps(c).length; c.ui.rstep = Math.max(0, Math.min(L-1, n)); route(); window.scrollTo(0,0); document.querySelector('.rv .qh')?.focus(); }
+function reviewProgressText(c){ const G = activeGroups(c); return `${G.filter(g => groupVerdict(c, g)).length} of ${G.length} sections marked`; }
 function viewReview(c){
-  const act = activeAreas(c), inact = inactiveAreas(c); const marked = act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length;
-  return `
-  <div class="formv">
-    <header class="casehead">
-      <div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Procurement officer review</p><h1 style="font-size:clamp(22px,3vw,30px)">${h(caseTitle(c))}</h1><p class="muted small">${act.length} review areas apply to this request, set by the researcher's answers. Each shows what to check, the researcher's answer and what the repository shows. Mark each area and note what was done.</p></div>
-      <div class="row"><a class="btn small" href="#form">Request form</a><a class="btn small primary" href="#report">Record</a></div>
-    </header>
-    ${exampleBanner(c, "reviewer")}
-    <p class="small muted num">${marked}/${act.length} areas marked</p>
-    <div class="areas">${act.map(a => renderArea(c, a)).join("")}</div>
-    ${inact.length ? `<details class="small muted"><summary>Not triggered by this request: ${inact.map(a => h(a.name)).join(", ")}</summary><p style="padding-top:6px">These areas switch on when the answers change (for example data that is not public, a paid provider, shared systems, or physical hardware).</p></details>` : ""}
-    ${renderUpstream(c)}
-    <section class="card stack" id="decision">
-      <h3>Decision record</h3>
+  const steps = reviewSteps(c); const n = Math.max(0, Math.min(steps.length-1, c.ui.rstep||0)); const st = steps[n];
+  const marked = (t) => t.g && groupVerdict(c, t.g);
+  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${h(t.short)}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}: ${h(st.short)}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
+  let body = "";
+  if(st.key === "overview"){
+    const f = c.form; const usedBefore = [f.localTested ? f.localTested.charAt(0).toUpperCase() + f.localTested.slice(1) : "Not answered", f.testNotes].filter(Boolean).join(". ");
+    const rows = [["Submitted by",10],["Project",3],["Help requested",5],["How it will be used",2],["Used before",usedBefore],["Risks",6]];
+    const R = computeRoute(ctxOf(c), c.signals, {}); const act = activeAreas(c), inact = inactiveAreas(c);
+    body = `<section class="card qcard"><h2 class="qh" tabindex="-1">The request at a glance</h2>
+        <div class="reqbox"><p class="boxlabel">What the requester said</p>${requesterFacts(c, ["contact","project","support","deliverable","provider","budget","rationale","used","data","systems","impact","clinical"])}</div>
+        ${routeBanner(R)}</section>
+      <section class="card stack"><h3>What you will review</h3><p class="small muted">${activeGroups(c).length} sections, grouped by who would normally check them. Then you record the decision.</p>
+        <ol class="arealist">${activeGroups(c).map((g,i) => { const v = groupVerdict(c, g); return `<li><button type="button" data-rgostep="${i+1}"><span class="ampel ${g.list.every(a => JUDGED_AREAS.has(a.id)) ? "none" : groupLight(c, g).state}"><i aria-hidden="true"></i></span><span>${h(g.name)} <span class="small muted" style="font-weight:400">${h(g.list.map(a => a.name).join(", "))}</span></span><span class="small muted">${v ? h(AREA_VLABEL[v]) : "Not marked"}</span></button></li>`; }).join("")}</ol>
+        ${inact.length ? `<details class="small muted"><summary>Not needed for this request</summary><p style="padding-top:6px">${inact.map(a => h(a.name)).join(", ")}. These switch on when the answers change.</p></details>` : ""}
+      </section>`;
+  } else if(st.g){
+    body = renderGroup(c, st.g);
+  } else {
+    body = `<section class="card qcard" id="decision"><h2 class="qh" tabindex="-1">Record the decision</h2>${activeAreas(c).some(a => a.id === "ownership") ? `<p class="small muted">${h(AREAS.find(a => a.id === "ownership").check)}</p>` : ""}
+      <div class="seg dec">${Object.entries(DECISION).map(([k,v]) => `<label><input type="radio" name="decision" value="${k}" ${(c.ownership.decision||"open")===k?"checked":""}>${k==="open"?"Open":v}</label>`).join("")}</div>
       <div class="grid2">
         <label class="field">Decision owner <input type="text" data-own="owner" value="${h(c.ownership.owner||"")}" placeholder="Name, role"></label>
-        <label class="field">Operational owner after award <input type="text" data-own="operator" value="${h(c.ownership.operator||"")}" placeholder="Who runs and maintains it"></label>
+        <label class="field">Who runs it afterwards <input type="text" data-own="operator" value="${h(c.ownership.operator||"")}" placeholder="Team or person"></label>
         <label class="field">Review date <input type="date" data-own="reviewDate" value="${h(c.ownership.reviewDate||"")}"></label>
-        <label class="field">Review trigger <input type="text" data-own="reviewTrigger" value="${h(c.ownership.reviewTrigger||"")}" placeholder="e.g. contract renewal, upstream archived"></label>
+        <label class="field">Review again when <input type="text" data-own="reviewTrigger" value="${h(c.ownership.reviewTrigger||"")}" placeholder="e.g. contract renewal"></label>
       </div>
-      <label class="field">Conditions <textarea data-own="conditions" placeholder="e.g. support contract with a signable counterparty; security contact named; exit path documented">${h(c.ownership.conditions||"")}</textarea></label>
-      <div class="seg">${Object.entries(DECISION).map(([k,v]) => `<label><input type="radio" name="decision" value="${k}" ${(c.ownership.decision||"open")===k?"checked":""}>${k==="open"?"Open":v}</label>`).join("")}</div>
-      <div class="row"><a class="btn primary" href="#report">Open the record</a><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Download JSON</button></div>
+      <label class="field">Conditions <textarea data-own="conditions" rows="2" placeholder="e.g. security contact named; exit path documented">${h(c.ownership.conditions||"")}</textarea></label>
     </section>
-  </div>`;
+    ${renderUpstream(c)}`;
+  }
+  return withSide(c, `<div class="formv rv">
+    <header class="casehead"><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Staff review</p><h1 id="caseTitle">${h(caseTitle(c))}</h1></div></header>
+    ${exampleBanner(c, "reviewer")}
+    ${stepper}
+    ${body}
+    <div class="row stepnav"><button class="btn" data-act="rstep-back" ${n===0?"disabled":""}>Previous</button>${n < steps.length-1 ? `<button class="btn primary" data-act="rstep-next">${n===0 ? "Start the review" : "Next step"}</button>` : `<a class="btn primary" href="#reviewdone">Finish review</a>`}</div>
+  </div>`);
 }
-function renderUpstream(c){
-  const S = c.signals; if(!S || !S.ok) return `<section class="card stack" id="upstream"><h3>Feedback to the project</h3><p class="small muted">Once the repository has been read, the gaps it shows can be flagged to the project owners from here.</p></section>`;
+function viewReviewDone(c){
+  const G = activeGroups(c); const count = (k) => G.filter(g => groupVerdict(c, g) === k).length;
+  const open = G.length - G.filter(g => groupVerdict(c, g)).length;
+  return `<div class="formv"><section class="card qcard" style="text-align:center;justify-items:center;padding-block:48px">
+    <p><span class="pill auto">Review complete</span></p>
+    <h1>Review recorded</h1>
+    <p class="lead" style="font-size:19px;max-width:46ch">${h(caseTitle(c))}: <b>${h(DECISION[c.ownership.decision||"open"])}</b>.</p>
+    <p class="small muted">${count("ok")} approved · ${count("followup")} flagged · ${count("refer")} referred${open ? ` · ${open} not marked` : ""}</p>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="#report">Open the record</a><button class="btn" data-act="export-md">Download Markdown</button></div>
+    <p class="small muted">Nothing was submitted or stored. Download the record to keep it.</p>
+    <p class="row" style="justify-content:center"><a class="btn" href="#home">Back to start</a><a class="btn ghost" href="#review">Edit the review</a></p>
+  </section></div>`;
+}
+function renderUpstream(c, inForm){
+  const S = c.signals; if(!S || !S.ok) return inForm ? `<p class="small muted">Add the project's repository link in step 1 and the toolkit will list what the project is missing and draft the note for you.</p>` : `<section class="card stack" id="upstream"><h3>Feedback to the project</h3><p class="small muted">Once the repository has been read, the gaps it shows can be flagged to the project owners from here.</p></section>`;
   const gaps = detectGaps(S); c.upstream = c.upstream || { selected: null, text: null, sent: false };
   if(!c.upstream.selected) c.upstream.selected = gaps.map(g => g.id);
   const sel = gaps.filter(g => c.upstream.selected.includes(g.id)); const draft = upstreamIssueText(c, sel);
   const body = c.upstream.text != null ? c.upstream.text : draft.body; const url = issueUrl(S, draft.title, body);
-  return `<section class="card stack" id="upstream">
-    <div><p class="eyebrow">Route to the project owners</p><h3>Feedback to the project</h3><p class="small muted">What the repository is missing from an institutional buyer's point of view. Tick what to send; the message is drafted below and can be edited, copied, or opened as an issue on ${h(S.host)}.</p></div>
+  return `${inForm ? `<div class="stack" id="upstream"><p><b>The toolkit found ${gaps.length} gap${gaps.length===1?"":"s"} and drafted this note.</b></p>` : `<details class="card stack" id="upstream" data-evkey="upstream" ${c.ui.ev.upstream ? "open" : ""}><summary><b>Optional: feedback to the project</b> <span class="muted small">(${gaps.length} gap${gaps.length===1?"":"s"} the repository shows)</span></summary>`}
+    <div>${inForm ? "" : `<h3>Feedback to the project</h3>`}<p class="small muted">Tick what to send. Edit, copy, or open as an issue on ${h(S.host)}.</p></div>
     ${gaps.length ? `<div class="gaps">${gaps.map(g => `<label class="check gap"><input type="checkbox" data-gap="${g.id}" ${c.upstream.selected.includes(g.id)?"checked":""}><span><b>${h(g.title)}</b><span class="why">${h(g.ask)}</span></span></label>`).join("")}</div>` : `<p class="small">Nothing to flag: the signals the toolkit checks are all present.</p>`}
-    ${gaps.length ? `<label class="field">Message <span class="hint">${c.upstream.text != null ? `Edited. <a href="#review" data-act="upstream-reset">Restore the drafted text</a>` : "Drafted from the ticked items. Edit freely."}</span><textarea id="upstreamText" rows="12" style="font-size:13.5px">${h(body)}</textarea></label>
-    <div class="row"><button class="btn primary" data-act="upstream-copy">Copy message</button>${url ? `<a class="btn" href="${h(url)}" target="_blank" rel="noopener">Open as an issue on ${h(S.host)} ↗</a>` : ""}<button class="btn" data-act="upstream-md">Download as Markdown</button><label class="check small" style="margin-left:auto;padding:6px 10px"><input type="checkbox" data-upstream-sent ${c.upstream.sent?"checked":""}><span>Sent to the project</span></label></div>
-    <p class="small muted">The issue link opens the project's tracker with the title and text filled in; nothing is posted until you submit it there.</p>` : ""}
+    ${gaps.length ? `<label class="field">Message <span class="hint" id="upstreamHint">${c.upstream.text != null ? `Edited. <a href="#" data-act="upstream-reset">Restore the drafted text</a>` : "Drafted from the ticked items. Edit freely."}</span><textarea id="upstreamText" rows="12" style="font-size:13.5px">${h(body)}</textarea></label>
+    <div class="row"><button class="btn primary" data-act="upstream-copy">Copy message</button>${url ? `<button class="btn" data-act="upstream-issue">Open as an issue on ${h(S.host)} ↗</button>` : ""}<label class="check small" style="margin-left:auto;padding:6px 10px"><input type="checkbox" data-upstream-sent ${c.upstream.sent?"checked":""}><span>Sent to the project</span></label></div>
+    <p class="small muted">Nothing is posted until you submit it on the tracker. Long messages are copied for you to paste.</p>` : ""}
+  ${inForm ? "</div>" : "</details>"}`;
+}
+function researcherText(c, n){ const t = TEN[n===4?1:n-1]; return tenAnswer(c, t); }
+// Areas the reviewer judges from the requester's answers; a repository light would be misleading here.
+const JUDGED_AREAS = new Set(["need","cost","hardware","clinical"]);
+const FACT_LABELS = { contact:"Submitted by", project:"Project", support:"Type of support", deliverable:"What the institution would fund", provider:"Provider or recipient", budget:"Budget and period", rationale:"How it will be used, and why", used:"Used before", data:"Data", systems:"Systems", impact:"Impact of failure", clinical:"Clinical or safety-critical" };
+function factValue(c, k){
+  const f = c.form, lab = (opts, v) => (opts.find(o => o[0] === v) || [v, v])[1];
+  if(k === "support"){ const s = (f.support||[]); return s.length ? `<span class="chips">${s.map(x => `<span class="chip">${h(lab(SUPPORT, x))}</span>`).join("")}</span>` : ""; }
+  if(k === "project") return h([f.candidate, f.type, f.version].filter(Boolean).join(" · ")) + (f.repoUrl ? `<br><a href="${h(f.repoUrl)}" target="_blank" rel="noopener">${h(f.repoUrl)}</a>` : "");
+  if(k === "rationale") return h([f.rationale, f.use].filter(Boolean).join(" "));
+  if(k === "used") return f.localTested ? h(f.localTested.charAt(0).toUpperCase() + f.localTested.slice(1) + (f.testNotes ? ". " + f.testNotes : "")) : "";
+  if(k === "data") return h(lab(DATA_OPTS, f.data)); if(k === "systems") return h(lab(SYSTEMS_OPTS, f.systems)); if(k === "impact") return h(lab(IMPACT_OPTS, f.impact));
+  if(k === "clinical") return h(f.clinical ? f.clinical.charAt(0).toUpperCase() + f.clinical.slice(1) : "");
+  return h(f[k] || "");
+}
+function requesterFacts(c, keys){ return `<dl class="summary">${keys.map(k => `<dt>${h(FACT_LABELS[k])}</dt><dd>${factValue(c, k) || `<span class="muted">Not answered</span>`}</dd>`).join("")}</dl>`; }
+function groupLight(c, g){ const n = { ok:0, bad:0, mixed:0 }; g.list.forEach(a => { const s = JUDGED_AREAS.has(a.id) ? null : areaSignalSummary(a, c); if(s){ n.ok += s.ok; n.bad += s.bad; n.mixed += s.mixed; } }); return lightOf(n); }
+function referDefault(g){ return g.list.some(a => a.id === "clinical") ? "clinical" : g.to; }
+function renderGroup(c, g){
+  const v = groupVerdict(c, g); c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[g.id] || {}; const who = r.to || referDefault(g);
+  const items = g.list.map(a => {
+    const judged = JUDGED_AREAS.has(a.id); const sum = judged ? null : areaSignalSummary(a, c); const ev = judged ? [] : areaEvidence(a, c); const rated = sum ? sum.ok + sum.mixed + sum.bad : 0;
+    return `<div class="gitem"><h3>${h(a.name)}</h3><p class="small">${h(a.check)}</p>
+      ${judged ? `<p class="small muted">Your judgement, based on the requester's answers above.</p>` : sum ? `<div class="row" style="gap:8px">${ampel({ state:sum.state, word:"Repository check: " + sum.word.toLowerCase() }, `${sum.ok} of ${rated} signals positive`)}</div>` : `<p class="small muted">${areaRepoInformed(a) ? "No repository signal." : "Not something the repository can show; use the requester's answers."}</p>`}
+      ${a.id === "continuity" && c.signals && c.signals.ok ? dependencyCallout(c.signals) : ""}
+      ${ev.length ? `<details class="small" data-evkey="${a.id}" ${c.ui.ev[a.id] ? "open" : ""}><summary>Learn more</summary><div class="ev" style="margin-top:6px">${ev.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span></div>`).join("")}</div></details>` : ""}
+    </div>`; }).join("");
+  const facts = (g.facts || []).concat(g.list.some(a => a.id === "hardware") ? ["project","clinical"] : []);
+  return `<section class="card qcard area ${v}" data-group="${g.id}"><h2 class="qh" tabindex="-1">${h(g.name)}</h2>
+    <div class="reqbox"><p class="boxlabel">What the requester said</p>${requesterFacts(c, facts)}</div>
+    <p class="boxlabel">What to check</p>
+    ${items}
+    <p class="boxlabel">Your decision</p>
+    <div class="seg">${AREA_VERDICTS.map(([k,l]) => `<label><input type="radio" name="g-${g.id}" value="${k}" data-group-verdict="${g.id}" ${v===k?"checked":""}>${l}</label>`).join("")}</div>
+    ${v === "refer" ? `<div class="referbox"><div class="grid2"><label class="field">Send to<select data-refer-to="${g.id}">${Object.entries(SPECIALISTS).map(([k,l]) => `<option value="${k}" ${who===k?"selected":""}>${h(l.charAt(0).toUpperCase()+l.slice(1))}</option>`).join("")}</select></label><label class="field">Email address (optional)<input type="email" data-refer-email="${g.id}" value="${h(r.email||"")}" placeholder="legal@university.edu"></label></div><div class="row"><button class="btn primary" data-act="refer-mail" data-g="${g.id}">Email ${h(SPECIALISTS[who])}</button><span class="small muted">Opens your email app with the request summarised.</span></div></div>` : ""}
+    <label class="field">Notes <textarea data-group-note="${g.id}" rows="2" placeholder="What was checked, or what is missing">${h(groupNote(c, g))}</textarea></label>
   </section>`;
 }
-function researcherText(c, n){ const t = TEN[n-1]; return tenAnswer(c, t); }
 function renderArea(c, a){
   const ans = c.answers[a.id] || {}; const v = ans.verdict || ""; const sp = areaSpecialist(a, c); const sum = areaSignalSummary(a, c); const items = areaEvidence(a, c); const open = c.ui.open[a.id];
+  const fromNums = [...new Set(a.from.map(n=>n===4?2:n))]; const isDraft = (n) => { const t = TEN[n-1]; return !!(t && (t.key === "licensing" || t.key === "maintenance") && c.signals && c.signals.ok); };
+  const own = fromNums.filter(n => !isDraft(n)), drafted = fromNums.filter(isDraft); const rated = sum ? sum.ok + sum.mixed + sum.bad : 0;
   return `<article class="area ${v}" data-area="${a.id}">
     <div class="ahead">
       <div class="stack" style="gap:4px;min-width:0">
         <h3>${h(a.name)}${sp ? ` <span class="specialist">→ ${h(sp)}</span>` : ""}</h3>
-        <p class="small">${h(a.check)}</p>
-        ${sum ? `<p class="small sig ${sum.state}"><i></i>${sum.count} repository signal${sum.count===1?"":"s"}: ${sum.ok} positive${sum.mixed ? `, ${sum.mixed} to check` : ""}${sum.bad ? `, ${sum.bad} missing or negative` : ""}</p>` : `<p class="small muted">No repository signals for this area; rely on the researcher's answer and your own checks.</p>`}
+        <p class="small muted">${h(a.why || "Applies to every request.")}</p><p class="small">${h(a.check)}</p>
+        ${sum ? ampel({ state:sum.state, word:sum.word }, rated ? `${sum.ok} of ${rated} repository signals positive` : `${sum.count} for information`) : `<p class="ampel none"><i aria-hidden="true"></i><b>${areaRepoInformed(a) ? "No repository signal" : "Not a repository question"}</b> <span class="muted small">Rely on the requester's answer and your own checks.</span></p>`}
       </div>
       <div class="seg">${AREA_VERDICTS.map(([k,l]) => `<label><input type="radio" name="a-${a.id}" value="${k}" data-area-verdict="${a.id}" ${v===k?"checked":""}>${l}</label>`).join("")}</div>
     </div>
-    <div class="ev"><div class="evi"><span class="dot ok"></span><span class="evl">Researcher</span><span class="evv">${a.from.map(n => `<b>${String(n).padStart(2,"0")}</b> ${h(researcherText(c, n) || "—")}`).join("<br>")}</span></div></div>
-    ${items.length ? `<details class="evd" ${open ? "open" : ""} data-evkey="${a.id}"><summary>What the repository shows <span class="muted">(${items.length})</span></summary><div class="ev">${items.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span><span class="evs">${h(it.src)}</span></div>`).join("")}</div></details>` : ""}
+    ${a.id === "continuity" && c.signals && c.signals.ok ? dependencyCallout(c.signals) : ""}
+    ${own.length ? `<div class="ev"><div class="evi"><span class="evl">Requester</span><span class="evv">${own.map(n => h(researcherText(c, n) || "—")).join("<br>")}</span></div></div>` : ""}
+    ${items.length || drafted.length ? `<details class="evd" ${open ? "open" : ""} data-evkey="${a.id}"><summary>Learn more <span class="muted">(${items.length} repository signal${items.length===1?"":"s"})</span></summary><div class="stack" style="padding-top:8px"><p class="small muted"><b>${evidenceLabel(items,c.signals,areaRepoInformed(a))}</b>${c.signals?.ok ? " · " + (c.signals.example ? "Illustrative example" : "Retrieved " + h(fmtDate(c.signals.fetchedAt))) : ""}</p>${drafted.map(n => `<p class="small" style="white-space:pre-wrap">${h(researcherText(c, n) || "")}</p>`).join("")}<div class="ev">${items.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span><span class="evs">${h(it.src)} · ${signalWord(it)}</span></div>`).join("")}</div></div></details>` : ""}
     <label class="field">Notes <textarea data-area-note="${a.id}" placeholder="What was checked, by whom, and where it is documented">${h(ans.note||"")}</textarea></label>
     <details class="small"><summary class="muted">Crosswalk questions behind this area</summary><ul class="xwl">${a.xw.map(id => QBYID[id] ? `<li><span class="mono">${id}</span> ${h(QBYID[id].q)}</li>` : "").join("")}</ul></details>
   </article>`;
@@ -1187,6 +1635,7 @@ function routePill(r){ return r === "light" ? `<span class="pill ok">Light revie
 function evidenceSnapshotRows(S){
   const files = ["readme","license","contributing","codeOfConduct","security","governance","maintainers","roadmap","changelog","citation","codemeta","funding","docsDir","testsDir"].filter(k => S.files[k]).map(k => String(S.files[k]));
   return [
+    ["Source", `${S.url || S.source} · ${S.example ? "Illustrative example, not live" : "Retrieved " + fmtDate(S.fetchedAt)}`],
     ["License", `${S.license.spdx || "none detected"}${S.license.osi ? " (OSI-approved)" : S.license.hardware ? " (open hardware / content license)" : ""}`],
     ["Activity", `last push ${fmtDate(S.meta.pushedAt)}; ${S.activity.commits90d ?? "—"}${S.activity.commits90dCapped?"+":""} commits in 90 days; ${S.activity.latestRelease ? "latest release " + (S.activity.latestRelease.tag||"") + " " + fmtDate(S.activity.latestRelease.date) : "no releases"}${S.meta.archived ? "; ARCHIVED" : ""}`],
     ["People", `${S.people.contributorsCount != null ? S.people.contributorsCount + (S.people.contributorsCapped?"+":"") + " contributors; top contributor " + pct(S.people.topShare) : "contributor data not available"}; ${S.people.recentAuthors ?? "—"} distinct authors in 90 days`],
@@ -1197,17 +1646,19 @@ function evidenceSnapshotRows(S){
 }
 function tenAnswer(c, t){
   const f = c.form;
+  if(t.key === "rationale") return [f.rationale, f.use].filter(Boolean).join("\n\n") || "—";
+  if(t.key === "resources") return `Used before: ${f.localTested || "Not answered"}. ${f.testNotes || ""}\nRepository evidence: ${f.resources || "Not retrieved"}`;
   if(t.key === "candidate") return `${f.candidate || "—"} · ${label(TYPE_OPTS, f.type)}${f.version ? " · " + f.version : ""}${f.repoUrl ? " · " + f.repoUrl : ""}`;
-  if(t.key === "support") return (f.support||[]).map(k => label(SUPPORT,k)).join("; ") || "—";
+  if(t.key === "support") return [(f.support||[]).map(k => label(SUPPORT,k)).join("; "), "Requested work / funding purpose: " + (f.deliverable||"Unknown"), "Provider / funding recipient: " + (f.provider||"Unknown"), "Budget and period: " + (f.budget||"Unknown")].join("\n");
   if(t.key === "exposure") return `Data: ${label(DATA_OPTS,f.data)} · Systems: ${label(SYSTEMS_OPTS,f.systems)} · Impact of failure: ${label(IMPACT_OPTS,f.impact)} · Clinical / safety-critical: ${label(CLINICAL_OPTS,f.clinical)}`;
   return f[t.key] || "—";
 }
 function viewReport(c){
   const S = c.signals; const E = c.evidence || {}; const x = ctxOf(c); const R = computeRoute(x, S, {}); const own = c.ownership || {};
   const specialist = [...new Set(R.triggers.filter(t => t.refer).map(t => t.refer))];
-  const unknowns = TEN.filter(t => /^unknown/i.test(String(c.form[t.key]||"").trim())).map(t => t.n);
+  const unknowns = RECORD_STEPS.map((t,i) => [t,i]).filter(([t]) => /^unknown/i.test(String(c.form[t.key]||"").trim())).map(([t,i]) => i+1);
   return `
-  <div class="row noprint" style="justify-content:space-between"><div class="row"><a class="btn" href="#form">← Researcher form</a><a class="btn" href="#review">Procurement officer review</a></div><div class="row"><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Download JSON</button>${HOSTED ? "" : `<button class="btn primary" data-act="print">Print / save as PDF</button>`}</div></div>
+  <div class="row noprint" style="justify-content:space-between"><div class="row"><a class="btn" href="#form">← Request form</a><a class="btn" href="#review">Institutional staff review</a></div><div class="row"><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Download JSON</button>${HOSTED ? "" : `<button class="btn primary" data-act="print">Print / save as PDF</button>`}</div></div>
   <article class="report" id="reportDoc">
     <header class="stack">
       <p class="eyebrow">FIN open source procurement toolkit · assessment record</p>
@@ -1223,20 +1674,20 @@ function viewReport(c){
       <dl class="kv"><dt>Decision owner</dt><dd>${h(own.owner||"—")}</dd><dt>Operational owner</dt><dd>${h(own.operator||"—")}</dd><dt>Conditions</dt><dd>${h(own.conditions||"—")}</dd><dt>Review</dt><dd>${h(own.reviewDate||"—")}${own.reviewTrigger ? " · " + h(own.reviewTrigger) : ""}</dd></dl>
     </section>
     <section class="stack">
-      <h2>Researcher's answers</h2>
-      <dl class="ten">${TEN.map(t => `<dt><span class="mono">${String(t.n).padStart(2,"0")}</span> ${h(t.q)}</dt><dd>${h(tenAnswer(c,t))}${t.auto && c.form.drafts && c.form.drafts[t.key] && c.form[t.key] === c.form.drafts[t.key] ? ` <span class="small muted">(drafted from repository signals, unedited)</span>` : ""}</dd>`).join("")}</dl>
+      <h2>Request and supporting information</h2>
+      <dl class="ten">${RECORD_STEPS.map((t,i) => `<dt><span class="mono">${String(i+1).padStart(2,"0")}</span> ${h(t.q)}</dt><dd>${h(tenAnswer(c,t))}${t.auto && c.form.drafts && c.form.drafts[t.key] && c.form[t.key] === c.form.drafts[t.key] ? ` <span class="small muted">(drafted from repository signals, unedited)</span>` : ""}</dd>`).join("")}</dl>
     </section>
     ${S && S.ok ? `<section class="stack">
-      <h2>Repository evidence snapshot</h2>
+      <h2>Repository evidence snapshot</h2>${evidenceLegend()}
       <p class="small muted">${S.example ? "Illustrative example snapshot, not a live reading. " : ""}Fetched ${h(fmtDate(S.fetchedAt))} from ${h(S.source)}${S.scorecard ? `; OpenSSF Scorecard ${S.scorecard.score != null ? S.scorecard.score.toFixed(1) : "—"}/10 dated ${h(fmtDate(S.scorecard.date))}` : "; no Scorecard result"}. Dated signals; they do not allocate contractual responsibility.</p>
       <dl class="kv">${evidenceSnapshotRows(S).map(([k,v]) => `<dt>${h(k)}</dt><dd>${h(v)}</dd>`).join("")}</dl>
       ${S.errors && S.errors.length ? `<p class="small muted">Not retrieved: ${h(S.errors.join("; "))}</p>` : ""}
     </section>` : ""}
     <section class="stack">
-      <h2>Procurement review</h2>
+      <h2>Institutional review</h2>
       <div class="tablewrap"><table><thead><tr><th>Area</th><th style="width:130px">Mark</th><th>Notes and signals</th></tr></thead><tbody>
       ${activeAreas(c).map(a => { const ans = c.answers[a.id]||{}; const sp = areaSpecialist(a, c); const sum = areaSignalSummary(a, c);
-        return `<tr><td><b>${h(a.name)}</b>${sp ? `<br><span class="specialist">→ ${h(sp)}</span>` : ""}<div class="small muted">${h(a.check)}</div></td><td><span class="v ${ans.verdict||"unset"}">${h(ans.verdict ? AREA_VLABEL[ans.verdict] : "open")}</span></td><td class="small">${ans.note ? h(ans.note) + " " : ""}${sum ? `<span class="muted">${sum.count} signals: ${sum.ok} positive${sum.mixed ? `, ${sum.mixed} to check` : ""}${sum.bad ? `, ${sum.bad} missing or negative` : ""}</span>` : ""}</td></tr>`; }).join("")}
+        return `<tr><td><b>${h(a.name)}</b>${sp ? `<br><span class="specialist">→ ${h(sp)}</span>` : ""}<div class="small muted">${h(a.check)}</div></td><td><span class="v ${ans.verdict||"unset"}">${h(ans.verdict ? AREA_VLABEL[ans.verdict] : "open")}</span></td><td class="small">${h(evidenceLabel(areaEvidence(a,c),S,areaRepoInformed(a)))}. ${ans.note ? h(ans.note) + " " : ""}${sum ? `<span class="muted">${sum.count} signals: ${sum.ok} positive${sum.mixed ? `, ${sum.mixed} to check` : ""}${sum.bad ? `, ${sum.bad} missing or negative` : ""}</span>` : ""}</td></tr>`; }).join("")}
       </tbody></table></div>
       ${inactiveAreas(c).length ? `<p class="small muted">Not triggered by this request: ${inactiveAreas(c).map(a => h(a.name)).join(", ")}.</p>` : ""}
     </section>
@@ -1248,33 +1699,76 @@ function viewReport(c){
 // ---------- About / Sources ----------
 function viewAbout(){
   return `
-  <section class="stack"><p class="eyebrow">About</p><h1>About this pilot portal</h1><p class="muted" style="max-width:64ch">This prototype explores how an open source software or hardware request could move through an academic procurement process while using existing assessment resources rather than creating a new maturity framework.</p></section>
-  <div class="grid2">
-    <section class="card stack"><p class="eyebrow">Responsibilities</p><h3>Who provides which information?</h3>
-      <div class="grid2"><div><h4>Researcher / requester</h4><p class="small muted">Describes the request: the research need, technical context, candidate software or hardware, links to project information, intended use, support required, exposure, licensing, continuity, resources, and the responsible contact. Three answers are drafted from the repository for the researcher to confirm or correct.</p></div>
-      <div><h4>Procurement officer</h4><p class="small muted">Checks whether the evidence is sufficient against the source crosswalk, reviews providers and purchasing terms, coordinates university reviews, and confirms that responsibilities and ongoing costs are clear.</p></div></div></section>
-    <section class="card stack"><p class="eyebrow">The pathway</p><h3>What the portal is testing</h3><p class="small muted">The FIN pilot tests whether a request can move through a documented pathway from <b>researcher input → procurement review → provider and contract review → institutional ownership</b>. Questions that require deeper technical, security, privacy, accessibility or legal analysis are referred to the institution's existing specialist processes; the toolkit marks them.</p></section>
-  </div>
-  <section class="card stack"><p class="eyebrow">Assessment routes</p><h3>Start light and expand only when needed</h3>
-    <div class="grid2"><div><h4>Light review</h4><p class="small muted">When baseline evidence is sufficient: recorded baseline evidence, relevant project questions, and the institutional checks appropriate to the proposed use.</p></div>
-    <div><h4>Extended review — triggered route</h4><p class="small muted">Additional assessment when the software or hardware handles sensitive data, supports an essential shared service, creates a material dependency, or when baseline checks raise concerns. Custom development requires clarification of scope; it does not automatically mean every specialist review is needed.</p></div></div>
-    <p class="small muted">Automation is most useful for objective repository signals such as license information, recent maintenance activity, security-policy files, standard project documentation, and documentation of maintainer contact routes. Maintainer availability requires human confirmation. Governance, meaningful prior institutional use, research fit, and long-term ownership still require human judgment.</p></section>
-  <section class="card stack"><p class="eyebrow">What is drafted automatically</p><h3>From a repository link</h3>
-    <div class="grid3">
-      <div><h4>GitHub</h4><p class="small muted">Repository metadata, community profile files, license detection, releases and tags, commits in the last 90 days, contributor concentration, issue and pull-request throughput over 180 days, root and <span class="mono">.github</span> listings (security policy, governance, roadmap, citation, funding, CI workflows, dependency bots, dependency manifests, hardware design files).</p></div>
-      <div><h4>GitLab and Codeberg</h4><p class="small muted">Project metadata and license, repository tree, releases, commits, contributors and issue statistics (GitLab); repository, tree, releases, commits and closed issues (Gitea/Forgejo). Self-hosted GitLab instances work when their API is public.</p></div>
-      <div><h4>OpenSSF Scorecard</h4><p class="small muted">Public Scorecard results for github.com and gitlab.com projects, each attached to the crosswalk question it informs.</p></div>
-    </div>
-    <p class="small muted">Licensing, maintenance and resources receive a plain-language draft built from these signals, with the signals listed underneath. The draft is editable and is marked as a draft in the record until changed. Signals are dated; re-read before a decision.</p></section>
-  <section class="card stack"><h3>Using this prototype</h3><p class="small muted">Nothing is stored: the assessment lives in the page until you leave it, so download the record as Markdown, JSON or PDF. Public repository checks run from your browser against public APIs and count against those services' anonymous rate limits (GitHub: 60 requests an hour without a token; an assessment uses about a dozen). Submission and institutional approval systems are not connected.</p></section>`;
+  <article class="aboutpage">
+    <h1>About the FIN Open Source Procurement Toolkit</h1>
+    <p class="lead">A research team already uses JupyterHub. They need someone to host it, keep it running and train new users. Another team wants to pay a workshop to build an instrument from open designs. Both have found a tool that fits their research. The next question is how their institution can support it.</p>
+    <p>The FIN Open Source Procurement Toolkit helps researchers make that request and gives institutional staff a clear way to review it. It brings together what the team needs, what the institution would pay for, and what staff need to check before making a decision.</p>
+
+    <h2>How it works</h2>
+    <ol class="aboutsteps">
+      <li><b>Request support for open source</b><p>Ask for maintenance, training, funding or services for open-source software or hardware. Add a repository link to fill in much of the available project information automatically, including details about licensing and maintenance.</p></li>
+      <li><b>Review the request</b><p>Staff see the research need, proposed costs and project information in one place. They can flag open questions and ask legal, IT or other specialists to review specific issues.</p></li>
+      <li><b>Record the decision</b><p>Record the outcome, who is responsible and any conditions. Download the decision for your institutional records, or use the request summary to support a grant proposal.</p></li>
+      <li><b>Help sustain the project</b><p>Optionally share feedback from the evaluation with the project’s developers. It can help them see where clearer documentation or support options would make a difference, and give institutions a starting point for funding that work.</p></li>
+    </ol>
+
+    <h2>What gets reviewed depends on how you’ll use it</h2>
+    <p>A tool used by one lab with public data raises different questions from a hosted service that handles sensitive data. The toolkit suggests what to check based on the intended use and the project information available. For example, a missing security policy can prompt a follow-up question, while handling sensitive data can call for a more detailed review.</p>
+    <p>Repository checks give reviewers a starting point. A license file helps them find the terms to read. Recent commits show activity, but staff still need to find out who can provide support if something breaks. The institution makes the decision.</p>
+
+    <h2>What we’re testing</h2>
+    <p>The Open Research Community Accelerator (ORCA) is developing the toolkit through its Fostering Innovation Network (FIN). The pilot is testing whether a shared request and review process helps research institutions make decisions sooner, clarify who needs to be involved and reduce the time researchers and staff spend chasing information.</p>
+    <p>The review questions draw on existing work on open-source assessment, security, sustainability and procurement. The <a href="#sources">Sources page</a> explains where the questions came from. The pilot will test the thresholds used to interpret repository information.</p>
+
+    <div class="trybox"><p><b>Try the prototype.</b> Walk through the managed JupyterHub example as a researcher or reviewer, or start with a project you use. To share your work, download a copy before refreshing or closing the page.</p><p><a class="btn primary" href="#home">Open the toolkit</a></p></div>
+  </article>`;
 }
 function viewSources(){
   const rows = SRC_ORDER.map(k => SOURCES[k]).filter(Boolean);
   return `
   <section class="stack"><p class="eyebrow">Sources</p><h1>Resources informing the questions</h1><p class="muted" style="max-width:64ch">The request form sits on a criterion-level comparison of these initiatives. Question wording is a concise paraphrase; original criterion IDs are retained in the crosswalk. Absence of a match does not prove absence from every version of a source.</p>
   <p><a class="btn" href="${CROSSWALK_URL}" target="_blank" rel="noopener">Open the question crosswalk ↗</a></p></section>
+  <section class="card stack"><h3>How review suggestions are generated</h3><p class="small muted">The toolkit makes suggestions; people make decisions. Every rule it applies is listed here. The thresholds that turn repository data into traffic lights, such as 180 days of activity or contributor percentages, are not taken from any framework: they were chosen for this prototype and will be tested during the pilot.</p>
+    <details class="src"><summary>Which review is suggested</summary><div class="stack small" style="padding-top:8px">
+      <p><b>Extended review</b> if any one of these is true. Otherwise a <b>lighter review</b>.</p>
+      <p>From the request:</p><ul style="margin:0;padding-left:18px"><li>Data is not public</li><li>Institution-wide or externally hosted systems, or external hosting requested</li><li>High impact of failure</li><li>Clinical or safety-critical use</li></ul>
+      <p>From the project's repository:</p><ul style="margin:0;padding-left:18px"><li>No license, or one that is not recognised or not on the OSI list</li><li>Repository archived, or no activity for over a year</li><li>Known vulnerabilities (OpenSSF Scorecard "Vulnerabilities" below 7)</li><li>One person wrote more than 80% of a project with fewer than ten contributors</li></ul>
+      <p><b>Scope needs clarifying first</b> when development or modification work is requested.</p>
+      <p><b>Follow-up questions</b>, which do not by themselves lead to an extended review: physical hardware (fabrication, acceptance and safety arrangements), no security policy file, and not knowing whether the use is clinical.</p></div></details>
+    <details class="src"><summary>Which staff review areas apply</summary><div class="stack small" style="padding-top:8px">
+      <p>Always: ${AREAS.filter(a => !a.when && !RETIRED_AREAS.has(a.id)).map(a => h(a.name)).join(", ")}.</p>
+      <ul style="margin:0;padding-left:18px">${AREAS.filter(a => a.when && !RETIRED_AREAS.has(a.id)).map(a => `<li><b>${h(a.name)}</b>: ${h((a.why||"").replace(/^Applies because /,"").replace(/\.$/,""))}</li>`).join("")}</ul></div></details>
+    <details class="src"><summary>The six project checks</summary><div class="stack" style="padding-top:8px"><div class="tablewrap"><table>
+      <tr><th>Check</th><th>Green</th><th>Amber</th><th>Red</th><th>What it does not tell you</th></tr>
+      <tr><td>License</td><td>OSI-approved or open hardware</td><td>Other or not recognised</td><td>None found</td><td>Whether the terms fit the intended use</td></tr>
+      <tr><td>Activity</td><td>Change in the last 180 days</td><td>180 to 365 days</td><td>Over a year, or archived</td><td>Whether support is adequate for the proposed use</td></tr>
+      <tr><td>Maintainers</td><td>Top contributor up to 50% of commits</td><td>50% to 80%</td><td>Over 80%</td><td>Who actually maintains or supports the project</td></tr>
+      <tr><td>Security</td><td>Security policy present</td><td>No policy (a follow-up question)</td><td>Known vulnerabilities</td><td>Whether the software is secure; only that a policy exists</td></tr>
+      <tr><td>Documentation</td><td>README and a documentation folder or project website</td><td>One of these</td><td>Neither</td><td>Whether the documentation is useful or complete</td></tr>
+      <tr><td>OpenSSF Scorecard</td><td>7 or more out of 10</td><td>4 to 6.9</td><td>Below 4</td><td>It summarises automated checks of development practices; it is not a security audit</td></tr>
+    </table></div><p class="small muted">Thresholds chosen for this prototype. Grey means no information. Where contributor counts are unavailable, maintainers are judged on authors active in the last 90 days: three or more is green, one or two amber.</p><p class="small"><b>A green overall result does not resolve a specific licensing, safety or suitability concern.</b> Those are for the reviewer.</p></div></details>
+    <details class="src"><summary>The traffic lights</summary><div class="stack small" style="padding-top:8px">
+      <ul style="margin:0;padding-left:18px"><li><b>Positive</b> (green): every rated signal is positive</li><li><b>Mostly positive</b> (green): at least three quarters are positive</li><li><b>Mostly gaps</b> (red): more than half are missing or negative</li><li><b>Mixed</b> (amber): everything in between</li><li>Grey: no repository signal, or not a repository question</li></ul>
+      <p>The overall light counts the six checks above. Each staff review area counts the repository signals that belong to it.</p></div></details>
+    <details class="src"><summary>The evidence labels</summary><div class="stack small" style="padding-top:8px">
+      <ul style="margin:0;padding-left:18px"><li><b>Information retrieved</b>: signals were found and none is negative or uncertain. Not verified.</li><li><b>Needs review</b>: a signal is negative or uncertain, a call failed, or the data is an example.</li><li><b>No information available</b>: nothing was found. Not proof of absence.</li><li><b>Not a repository question</b>: the area depends on the request and the institution.</li></ul></div></details>
+    <details class="src"><summary>Feedback to the developers</summary><div class="stack small" style="padding-top:8px">
+      <p>Optional, specific to one request, and open to correction. The note lists information the toolkit could not find in the repository. Not every item matters for every request, and the project may already cover some of it elsewhere. The requester chooses which items to send and can edit the text. Some gaps are things institutional support could help a project address.</p>
+      <p>Items the note can include:</p>
+      <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
+    <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
+      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data, which includes clinical use of software when declared; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
+  </section>
   <section class="card stack"><h3>Reading key</h3><dl class="kv" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.5px">${Object.entries(READING_KEY).map(([k,v]) => `<dt><span class="chip ${k}">${k}</span></dt><dd style="margin:0">${h(v)}</dd>`).join("")}</dl></section>
-  <section class="card stack"><h3>Initiatives and resources</h3>${rows.map(s => `<details class="src"><summary>${h(s.name)} <span class="small muted" style="font-weight:400">· ${h(s.scope)}</span></summary><p>${h(s.full)}${s.url ? ` — <a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.url)}</a>` : ""}</p><p>Informs: ${QUESTIONS.filter(q => q.src[Object.keys(SOURCES).find(k=>SOURCES[k]===s)]).map(q=>q.id).join(", ") || "—"}</p></details>`).join("")}</section>`;
+  <section class="card stack"><h3>Initiatives and resources</h3>${rows.map(s => `<details class="src"><summary>${h(s.name)} <span class="small muted" style="font-weight:400">· ${h(s.scope)}</span></summary><p>${h(s.full)}${s.url ? ` — <a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.url)}</a>` : ""}</p><p>Informs: ${QUESTIONS.filter(q => q.src[Object.keys(SOURCES).find(k=>SOURCES[k]===s)]).map(q=>q.id).join(", ") || "—"}</p></details>`).join("")}</section>
+  <section class="card stack"><p class="eyebrow">What is drafted automatically</p><h3>From a repository link</h3>
+    <div class="grid3">
+      <div><h4>GitHub</h4><p class="small muted">Repository metadata, community profile files, license detection, releases and tags, commits in the last 90 days, contributor concentration, issue and pull-request throughput over 180 days, root and <span class="mono">.github</span> listings (security policy, governance, roadmap, citation, funding, CI workflows, dependency bots, dependency manifests, hardware design files).</p></div>
+      <div><h4>GitLab and Codeberg</h4><p class="small muted">Project metadata and license, repository tree, releases, commits, contributors and issue statistics (GitLab); repository, tree, releases, commits and closed issues (Gitea/Forgejo). Self-hosted GitLab instances work when their API is public.</p></div>
+      <div><h4>OpenSSF Scorecard</h4><p class="small muted">Public Scorecard results for github.com and gitlab.com projects, each attached to the crosswalk question it informs.</p></div>
+    </div>
+    <p class="small muted">Licensing, maintenance and resources receive a plain-language draft built from these signals, with the signals listed underneath. Repository summaries are supporting information, not answers confirmed by a requester. Signals are dated; re-read before a decision.</p></section>
+  <section class="card stack"><h3>Rate limits</h3><p class="small muted">Public repository checks run from your browser against public APIs and count against those services' anonymous rate limits (GitHub: 60 requests an hour without a token; an assessment uses about a dozen).</p></section>`;
 }
 
 // ---------- Actions ----------
@@ -1295,18 +1789,42 @@ document.addEventListener("submit", (e) => {
 });
 
 document.addEventListener("click", async (e) => {
+  const gs = e.target.closest("[data-gostep]"); if(gs && CASE){ moveStep(CASE, Number(gs.dataset.gostep)); return; }
+  const rgs = e.target.closest("[data-rgostep]"); if(rgs && CASE){ moveReviewStep(CASE, Number(rgs.dataset.rgostep)); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act; const c = CASE;
+  if(act === "scroll-examples"){ e.preventDefault(); const x = document.getElementById("examples"); if(x) x.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+  if(act === "example-review"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); CASE.ui.rstep=0; location.hash="#review"; route(); if(!CASE.signals && CASE.form.repoUrl && !HOSTED) runFetch(); return; }
+  if(act === "review-current"){ e.preventDefault(); CASE.ui.rstep=0; location.hash="#review"; route(); return; }
+  if(act === "export-grant"){ e.preventDefault(); return download(`${slug(caseTitle(CASE))}-grant-report.md`, grantReport(CASE), "text/markdown"); }
+  if(act === "example-request"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); location.hash="#form"; route(); if(!CASE.signals && CASE.form.repoUrl && !HOSTED) runFetch(); return; }
+  if(act === "open-request"){ e.preventDefault(); const fi = $("#importFile"); if(fi) fi.click(); return; }
+  if(act === "new-request"){ e.preventDefault(); if(!CASE || CASE.example) CASE=newCase(); location.hash="#form"; route(); return; }
   if(act === "role-researcher" || act === "role-reviewer"){ e.preventDefault(); if(!CASE || CASE.example) CASE = mockCase(); location.hash = act === "role-researcher" ? "#form" : "#review"; return; }
   if(act === "start-own"){ e.preventDefault(); CASE = null; location.hash = "#home"; route(); $("#startUrl").focus(); return; }
   if(act === "no-repo"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">Project, device or service you are considering <input type="text" id="startName" placeholder="e.g. a lab-built incubator, or “Unknown”"></label><p class="small muted">Without a repository link nothing is drafted; you answer everything yourself. You can add a link later under the project details.</p>`; $("#startName").focus(); return; }
   if(act === "token"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">GitHub token <span class="hint">optional; kept in memory for this visit only and sent only to api.github.com. Raises the anonymous limit of 60 requests an hour.</span><input type="password" id="startToken" value="${h(SETTINGS.ghToken)}" autocomplete="off" placeholder="github_pat_…"></label>`; $("#startToken").focus(); return; }
   if(!c) return;
+  if(act === "open-deps"){ e.preventDefault(); window.open(location.href.split("#")[0] + "#dependencies", "_blank"); return; }
+  if(act === "close-tab"){ e.preventDefault(); window.close(); return; }
+  if(act === "upstream-issue"){
+    e.preventDefault(); const S = c.signals; const gaps = detectGaps(S).filter(g => c.upstream.selected.includes(g.id)); const d = upstreamIssueText(c, gaps);
+    const body = c.upstream.text != null ? c.upstream.text : d.body; const full = issueUrl(S, d.title, body); if(!full) return;
+    // Long pre-filled links fail on GitHub; copy the message and open the issue with a short body instead.
+    if(full.length <= 2000){ window.open(full, "_blank", "noopener"); return; }
+    try { navigator.clipboard.writeText(body).catch(() => {}); } catch(err){}
+    window.open(issueUrl(S, d.title, "Paste the message copied from the FIN Open Source Procurement Toolkit here."), "_blank", "noopener");
+    toast("Message copied. Paste it into the issue on " + S.host + ".");
+    return;
+  }
+  if(act === "refer-mail"){ e.preventDefault(); openRefer(c, b.dataset.g); return; }
+  if(act === "rstep-next" || act === "rstep-back"){e.preventDefault();moveReviewStep(c,(c.ui.rstep||0)+(act==="rstep-next"?1:-1));return;}
+  if(act === "step-next" || act === "step-back"){e.preventDefault();moveStep(c,(c.ui.step||0)+(act==="step-next"?1:-1));return;}
   if(act === "fetch"){ e.preventDefault(); const u = $("#repoUrlField"); if(u) c.form.repoUrl = u.value.trim(); return runFetch(); }
   if(act === "showlog"){ e.preventDefault(); const l = $("#fetchLogBox"); if(l) l.hidden = !l.hidden; return; }
   if(act === "redraft"){ e.preventDefault(); const k = b.dataset.key; c.form[k] = c.form.drafts[k]; persist(c); route(); return; }
   if(act === "upstream-copy"){ const txt = $("#upstreamText").value; try { await navigator.clipboard.writeText(txt); toast("Message copied"); } catch(err){ $("#upstreamText").select(); toast("Select-all and copy; the clipboard was refused."); } return; }
-  if(act === "upstream-reset"){ e.preventDefault(); c.upstream.text = null; persist(c); route(); return; }
+  if(act === "upstream-reset"){ e.preventDefault(); c.upstream.text = null; persist(c); const y = window.scrollY; route(); window.scrollTo(0, y); return; }
   if(act === "upstream-md"){ const gaps = detectGaps(c.signals).filter(g => c.upstream.selected.includes(g.id)); const d = upstreamIssueText(c, gaps); return download(`${slug(c.form.candidate)}-upstream-feedback.md`, `# ${d.title}\n\n${$("#upstreamText") ? $("#upstreamText").value : d.body}`, "text/markdown"); }
   if(act === "export-json") return download(`${slug(caseTitle(c))}.fin-assessment.json`, JSON.stringify(c, null, 2), "application/json");
   if(act === "export-md") return download(`${slug(caseTitle(c))}.md`, caseMarkdown(c), "text/markdown");
@@ -1314,23 +1832,46 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("toggle", (e) => { const d = e.target; if(d.dataset && d.dataset.evkey && CASE){ CASE.ui.ev[d.dataset.evkey] = d.open; } }, true);
 
+// Open a request file saved with "Save request file for staff". Evidence is re-derived from the saved signals, never trusted as stored.
+function scrubUrls(o){ if(Array.isArray(o)) return o.map(scrubUrls); if(o && typeof o === "object"){ Object.keys(o).forEach(k => { o[k] = scrubUrls(o[k]); }); return o; } return typeof o === "string" && /^\s*(javascript|data|vbscript):/i.test(o) ? "" : o; }
+function importCase(text, view){
+  let d; try { d = scrubUrls(JSON.parse(text)); } catch(err){ toast("This file could not be read as a request file."); return; }
+  if(!d || typeof d !== "object" || !d.form || typeof d.form !== "object"){ toast("This file is not a request file saved by the toolkit."); return; }
+  const c = newCase();
+  Object.assign(c.form, d.form); if(!Array.isArray(c.form.support)) c.form.support = []; if(!c.form.drafts || typeof c.form.drafts !== "object") c.form.drafts = {};
+  c.createdAt = d.createdAt || c.createdAt; c.updatedAt = d.updatedAt;
+  c.answers = d.answers && typeof d.answers === "object" ? d.answers : {}; c.ownership = d.ownership && typeof d.ownership === "object" ? d.ownership : {};
+  c.example = !!d.example; c.exampleKind = d.exampleKind;
+  if(d.upstream && Array.isArray(d.upstream.selected)) c.upstream = d.upstream;
+  const S = d.signals;
+  if(S && S.ok && S.license && S.files && S.activity && S.people && S.issues && S.meta){ S.errors = Array.isArray(S.errors) ? S.errors : []; try { c.evidence = deriveEvidence(S); c.signals = S; } catch(err){ c.signals = null; c.evidence = {}; } }
+  if(view){ c.depsTab = true; CASE = c; route(); return; }
+  c.ui.rstep = 0; CASE = c; location.hash = "#review"; route(); toast("Request opened. Repository information is as saved on " + fmtDate(S && S.fetchedAt ? S.fetchedAt : c.createdAt) + "; re-read it before a decision.");
+}
+document.addEventListener("change", (e) => { if(e.target.id !== "importFile") return; const f = e.target.files && e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importCase(String(r.result)); r.readAsText(f); e.target.value = ""; });
+
 function refreshRoute(c){ const box = $("#routeBox"); if(box) box.innerHTML = routeBanner(computeRoute(ctxOf(c), c.signals, {})); }
 
 document.addEventListener("change", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
-  if(t.dataset.areaVerdict){ const id = t.dataset.areaVerdict; c.answers[id] = Object.assign({}, c.answers[id], { verdict: t.value }); persist(c); const art = t.closest(".area"); if(art) art.className = "area " + t.value; }
+  if(t.id === "requestStep"){moveStep(c,Number(t.value));return;}
+  if(t.dataset.groupVerdict){ setGroup(c, t.dataset.groupVerdict, { verdict: t.value }); const y = window.scrollY; route(); window.scrollTo(0, y); if(t.value === "refer") openRefer(c, t.dataset.groupVerdict); return; }
+  if(t.dataset.referTo){ c.ui.refer = c.ui.refer || {}; c.ui.refer[t.dataset.referTo] = Object.assign({}, c.ui.refer[t.dataset.referTo], { to: t.value }); const y = window.scrollY; route(); window.scrollTo(0, y); return; }
+  if(t.dataset.areaVerdict){ const id = t.dataset.areaVerdict; c.answers[id] = Object.assign({}, c.answers[id], { verdict: t.value }); persist(c); const art = t.closest(".area"); if(art) art.className = "area " + t.value; const progress=$("#reviewProgress"); if(progress) progress.textContent=reviewProgressText(c); }
   else if(t.dataset.f){ c.form[t.dataset.f] = t.value; persist(c); if(["type","data","systems","impact","clinical"].includes(t.dataset.f)) refreshRoute(c); }
   else if(t.dataset.fs){ const s = new Set(c.form.support||[]); if(t.checked) s.add(t.dataset.fs); else s.delete(t.dataset.fs); if(t.dataset.fs === "none" && t.checked) { s.clear(); s.add("none"); document.querySelectorAll('[data-fs]').forEach(x => { if(x.dataset.fs !== "none") x.checked = false; }); } else if(t.checked) { s.delete("none"); const n = document.querySelector('[data-fs="none"]'); if(n) n.checked = false; } c.form.support = SUPPORT.map(([k]) => k).filter(k => s.has(k)); persist(c); refreshRoute(c); }
   else if(t.dataset.gap){ const set = new Set(c.upstream.selected); if(t.checked) set.add(t.dataset.gap); else set.delete(t.dataset.gap); c.upstream.selected = detectGaps(c.signals).map(g => g.id).filter(id => set.has(id)); c.upstream.text = null; persist(c); const top = window.scrollY; route(); window.scrollTo({ top }); }
   else if(t.hasAttribute("data-upstream-sent")){ c.upstream.sent = t.checked; persist(c); }
   else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; persist(c); }
-  else if(t.name === "decision"){ c.ownership.decision = t.value; persist(c); }
+  else if(t.name === "decision"){ c.ownership.decision = t.value; syncOwnership(c); persist(c); }
 });
 document.addEventListener("input", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
-  if(t.id === "upstreamText"){ c.upstream.text = t.value; persist(c); }
+  if(t.id === "upstreamText"){ c.upstream.text = t.value; persist(c); const hn = $("#upstreamHint"); if(hn && !hn.querySelector("a")) hn.innerHTML = `Edited. <a href="#" data-act="upstream-reset">Restore the drafted text</a>`; }
+  else if(t.dataset.groupNote){ setGroup(c, t.dataset.groupNote, { note: t.value }); }
+  else if(t.dataset.referEmail){ c.ui.refer = c.ui.refer || {}; c.ui.refer[t.dataset.referEmail] = Object.assign({}, c.ui.refer[t.dataset.referEmail], { email: t.value }); }
   else if(t.dataset.areaNote){ c.answers[t.dataset.areaNote] = Object.assign({}, c.answers[t.dataset.areaNote], { note: t.value }); persist(c); }
-  else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; persist(c); }
+  else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; syncOwnership(c); persist(c); }
   else if(t.dataset.f){ c.form[t.dataset.f] = t.value; persist(c); if(t.dataset.f === "objective" || t.dataset.f === "candidate"){ const h1 = $("#caseTitle"); if(h1) h1.textContent = caseTitle(c); } }
 });
 
@@ -1342,14 +1883,15 @@ async function runFetch(){
   const token = ref.kind === "github" ? (SETTINGS.ghToken||"") : "";
   let S; try { S = await fetchRepositoryEvidence(ref, token); } catch(err){ S = { ok:false, errors:[err.message||String(err)] }; }
   if(S.ok){
-    c.signals = S; c.evidence = deriveEvidence(S); c.example = false;
+    if(S.dependencies && c.signals && c.signals.url===S.url && c.signals.dependencies){S.dependencies.review=c.signals.dependencies.review||{};S.dependencies.context=c.signals.dependencies.context||"";}
+    c.signals = S; c.evidence = deriveEvidence(S); if(!c.exampleKind) c.example = false;
     const d = draftAnswers(S); c.form.drafts = c.form.drafts || {};
     ["licensing","maintenance","resources"].forEach(k => { const cur = (c.form[k]||"").trim(); if(!cur || cur === c.form.drafts[k]) c.form[k] = d[k]; c.form.drafts[k] = d[k]; });
     if(!c.form.candidate || c.form.candidate === ref.repo) c.form.candidate = ref.repo;
     if(c.form.type === "software" && S.files.hardware && S.files.hardware.length >= 2) c.form.type = "both";
     persist(c); toast(`Read ${S.source}. Licensing, maintenance and resources are drafted; please check them.`);
   } else { c.signals = Object.assign({ ok:false }, S); persist(c); }
-  if(location.hash === "#form" || location.hash === "#review") route();
+  if(location.hash === "#form" || location.hash === "#review" || location.hash === "#dependencies") route();
 }
 
 // ---------- Exports ----------
@@ -1365,16 +1907,122 @@ function caseMarkdown(c){
   L.push(`## Route and decision`, "", `Route: **${R.route === "light" ? "Light review" : R.route === "extended" ? "Extended review" : "Clarify scope"}**`, "");
   R.triggers.forEach(t => L.push(`- ${t.text}${t.refer ? " (refer: " + t.refer + ")" : ""}`)); if(!R.triggers.length) L.push("- No extended-review triggers.");
   L.push("", `Decision: ${DECISION[own.decision||"open"]}`, `Decision owner: ${own.owner||"—"}`, `Operational owner: ${own.operator||"—"}`, `Conditions: ${own.conditions||"—"}`, `Review: ${own.reviewDate||"—"}${own.reviewTrigger ? " · " + own.reviewTrigger : ""}`, "");
-  L.push(`## Researcher's answers`, ""); TEN.forEach(t => { L.push(`**${String(t.n).padStart(2,"0")} ${t.q}**`, "", tenAnswer(c,t) + (t.auto && c.form.drafts && c.form.drafts[t.key] && c.form[t.key] === c.form.drafts[t.key] ? " _(drafted from repository signals, unedited)_" : ""), ""); });
-  if(S && S.ok){ L.push(`## Repository evidence snapshot`, "", `Fetched ${fmtDate(S.fetchedAt)} from ${S.source}.${S.scorecard ? ` OpenSSF Scorecard ${S.scorecard.score != null ? S.scorecard.score.toFixed(1) : "—"}/10 (${fmtDate(S.scorecard.date)}).` : ""}`, ""); evidenceSnapshotRows(S).forEach(([k,v]) => L.push(`- ${k}: ${v}`)); if(S.errors.length) L.push(`- Not retrieved: ${S.errors.join("; ")}`); L.push(""); }
-  L.push(`## Procurement review`, "", `| Area | Mark | Notes and signals |`, `|---|---|---|`);
-  activeAreas(c).forEach(a => { const ans = c.answers[a.id]||{}; const sp = areaSpecialist(a, c); const sum = areaSignalSummary(a, c); L.push(`| ${a.name}${sp ? " (→ " + sp + ")" : ""} | ${ans.verdict ? AREA_VLABEL[ans.verdict] : "open"} | ${[ans.note, sum ? `${sum.count} signals: ${sum.ok} positive${sum.mixed ? ", " + sum.mixed + " to check" : ""}${sum.bad ? ", " + sum.bad + " missing or negative" : ""}` : ""].filter(Boolean).join(" — ").replace(/\|/g,"\\|").replace(/\n/g," ")} |`); });
+  L.push(`## Request and supporting information`, ""); RECORD_STEPS.forEach((t,i) => { L.push(`**${String(i+1).padStart(2,"0")} ${t.q}**`, "", tenAnswer(c,t) + (t.auto && c.form.drafts && c.form.drafts[t.key] && c.form[t.key] === c.form.drafts[t.key] ? " _(drafted from repository signals, unedited)_" : ""), ""); });
+  if(S && S.ok){ L.push(`Evidence labels: Information retrieved means source information, not verified suitability. Needs review means illustrative, incomplete or uncertain. No information available does not establish absence. Not a repository question means the answer depends on the request and the institution.`, ""); L.push(`## Dependency evidence`, "", dependencyText(S), ""); L.push(`## Repository evidence snapshot`, "", `Fetched ${fmtDate(S.fetchedAt)} from ${S.source}.${S.scorecard ? ` OpenSSF Scorecard ${S.scorecard.score != null ? S.scorecard.score.toFixed(1) : "—"}/10 (${fmtDate(S.scorecard.date)}).` : ""}`, ""); evidenceSnapshotRows(S).forEach(([k,v]) => L.push(`- ${k}: ${v}`)); if(S.errors.length) L.push(`- Not retrieved: ${S.errors.join("; ")}`); L.push(""); }
+  L.push(`## Institutional review`, "", `| Area | Mark | Notes and signals |`, `|---|---|---|`);
+  activeAreas(c).forEach(a => { const ans = c.answers[a.id]||{}; const sp = areaSpecialist(a, c); const sum = areaSignalSummary(a, c); L.push(`| ${a.name}${sp ? " (→ " + sp + ")" : ""} | ${ans.verdict ? AREA_VLABEL[ans.verdict] : "open"} | ${[evidenceLabel(areaEvidence(a,c),S,areaRepoInformed(a)), ans.note, sum ? `${sum.count} signals: ${sum.ok} positive${sum.mixed ? ", " + sum.mixed + " to check" : ""}${sum.bad ? ", " + sum.bad + " missing or negative" : ""}` : ""].filter(Boolean).join(" — ").replace(/\|/g,"\\|").replace(/\n/g," ")} |`); });
   if(inactiveAreas(c).length) L.push("", `Not triggered: ${inactiveAreas(c).map(a => a.name).join(", ")}.`);
   L.push("");
   if(S && S.ok && c.upstream && c.upstream.selected && c.upstream.selected.length){ L.push(`## Feedback to the project${c.upstream.sent ? " (sent)" : " (drafted)"}`, ""); detectGaps(S).filter(g => c.upstream.selected.includes(g.id)).forEach(g => L.push(`- **${g.title}.** ${g.ask}`)); L.push(""); }
   L.push(`---`, `Question set aligned across HEOSAT, CHAOSS, OpenSSF, OSOR, IDB, HECVAT, OpenChain, OSBA and open hardware sources. Crosswalk: ${CROSSWALK_URL}`);
   return L.join("\n");
 }
+
+// Evidence helpers: facts are separate from institutional decisions.
+function licenseClass(id){
+  if(!id || id === "NOASSERTION" || id === "unrecognized") return "Unidentified: custom, modified or undetected terms; reviewer must inspect";
+  if(/\s(?:AND|OR|WITH)\s|[()]/.test(id)) return "Multiple licenses / exception: reviewer must inspect the expression";
+  if(/^LicenseRef-/.test(id)) return "Custom / non-standard identifier: read the supplied terms";
+  if(/^(AGPL)-/.test(id)) return "Network copyleft";
+  if(/^(GPL|EUPL|CECILL)-/.test(id) || id === "CERN-OHL-S-2.0") return "Strong copyleft / reciprocal";
+  if(/^(LGPL|MPL|EPL|CDDL|MS-RL)-/.test(id) || id === "CERN-OHL-W-2.0") return "Limited copyleft / reciprocal";
+  if(["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","Zlib","BSL-1.0","Unlicense","CC0-1.0","UPL-1.0","NCSA","PostgreSQL","CERN-OHL-P-2.0"].includes(id)) return "Permissive / no copyleft";
+  return "Not classified by this tool; not necessarily custom";
+}
+function autoPanel(c,key,extra){
+  const S = c.signals;
+  if(!S || !S.ok) return `<div class="banner"><p>No project link yet. Add one in step 1 and this part fills itself in.</p></div>`;
+  const map = { licensing:["License"], maintenance:["Activity","Maintainers"], resources:["Security","Documentation","OpenSSF Scorecard"] };
+  const tiles = glanceTiles(S).filter(t => (map[key]||[]).includes(t.label)); const L = tilesLight(tiles);
+  const txt = c.form[key] || draftAnswers(S)[key];
+  const t = TEN.find(x => x.key === key); const E = c.evidence || {}; const seen = new Set(); const items = [];
+  (t ? t.xw : []).forEach(id => ((E[id] && E[id].items) || []).forEach(it => { const k = it.label + "|" + it.value; if(it.src !== "toolkit" && !seen.has(k)){ seen.add(k); items.push(it); } }));
+  return `<div class="stack">${ampel(L)}${lightsList(tiles)}<details data-evkey="auto-${key}" ${c.ui.ev["auto-"+key] ? "open" : ""}><summary>Learn more</summary><div class="stack" style="padding-top:10px">${extra || ""}${items.length ? `<div class="ev">${items.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span></div>`).join("")}</div>` : ""}<p class="small muted">${S.example ? "Illustrative example; not retrieved live." : "Retrieved " + h(fmtDate(S.fetchedAt)) + " from " + h(S.source)}</p></div></details></div>`;
+}
+function licensePanel(S){
+  const L = S && S.ok && S.license || {};
+  return `<dl class="summary"><dt>License</dt><dd><b>${h(L.spdx || "Not identified")}</b>${L.url ? ` · <a href="${h(L.url)}" target="_blank" rel="noopener">Read the license</a>` : ""}</dd><dt>Type</dt><dd>${h(licenseClass(L.spdx))}</dd></dl>
+  <details class="small"><summary>What to look for in a license</summary><ul style="margin:6px 0;padding-left:18px"><li><b>Permissions:</b> what may be used, changed or shared.</li><li><b>Conditions:</b> notices, source disclosure or reciprocal licensing.</li><li><b>Limitations:</b> warranty, liability, patent and trademark terms.</li></ul><p class="muted">Copyleft is an obligation, not a reason to reject a project. Check the text against the intended use, including dependency licenses. <a href="https://choosealicense.com/appendix/" target="_blank" rel="noopener">Reference table</a></p></details>`;
+}
+function normalizeDependencies(result,url){
+  const b = result && result.sbom;
+  if(!b || !Array.isArray(b.packages)) return {status:"unavailable", source:url+"/network/dependencies", packages:[], edges:[]};
+  return {status:"retrieved",source:url+"/network/dependencies",created:b.creationInfo && b.creationInfo.created,
+    packages:b.packages.map(p=>({id:p.SPDXID,name:p.name,version:p.versionInfo||"",license:p.licenseConcluded && p.licenseConcluded!=="NOASSERTION" ? p.licenseConcluded : p.licenseDeclared||"NOASSERTION"})),
+    edges:(b.relationships||[]).filter(r=>["DEPENDS_ON","DEPENDENCY_OF"].includes(r.relationshipType)).map(r=>r.relationshipType==="DEPENDS_ON"?{from:r.spdxElementId,to:r.relatedSpdxElement}:{from:r.relatedSpdxElement,to:r.spdxElementId})};
+}
+function dependencyText(S){
+  const d=S.dependencies;
+  if(!d || d.status!=="retrieved") return "Dependency graph unavailable; no conclusion about dependency absence or license compatibility.";
+  return `GitHub SBOM: ${d.packages.length} packages, ${d.edges.length} reported relationships. Snapshot: ${d.created||"not supplied"}. Source: ${d.source}\n`+d.packages.map(p=>`${p.name} ${p.version}: used by ${dependentCount(d,p.id)} components; critical: ${d.review?.[p.id]?.critical||"Not assessed"}; role/impact: ${d.review?.[p.id]?.note||"Not recorded"}; license: ${p.license} (${licenseClass(p.license)})`).join("\n")+`\nOther critical software/services: ${d.context||"Not recorded"}`;
+}
+function dependencyCallout(S){
+  const d = S && S.dependencies; const n = d && d.status === "retrieved" ? d.packages.length : null;
+  return `<div class="banner depcall"><div><b>Dependencies</b><span>${n != null ? `This project relies on ${n} other package${n===1?"":"s"}.` : "The other software this project relies on."}</span></div><a class="btn primary" href="#dependencies" data-act="open-deps">Open dependency analysis in a new tab</a></div>`;
+}
+function dependencyLink(S){
+  const d = S && S.dependencies; const n = d && d.status === "retrieved" ? d.packages.length : null;
+  return `<p><a class="btn small" href="#dependencies" data-act="open-deps">Open dependency analysis in a new tab${n != null ? ` (${n} packages)` : ""}</a></p>`;
+}
+function viewDone(c){
+  return `<div class="formv"><section class="card qcard" style="text-align:center;justify-items:center;padding-block:48px">
+    <p><span class="pill auto">Request complete</span></p>
+    <h1>Thank you</h1>
+    <p class="lead" style="font-size:19px;max-width:46ch">Your request for ${h(caseTitle(c))} is ready. Download a report you can include in a grant proposal, or view the full record.</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="export-grant">Download report for a grant proposal</button><a class="btn" href="#report">View the record</a></div>
+    <p class="small muted">Nothing was submitted or stored.</p>
+    <p class="row" style="justify-content:center"><a class="btn" href="#home">Back to start</a><a class="btn ghost" href="#form">Edit the request</a><a class="btn ghost" href="#home" data-act="review-current">Review this request</a></p>
+  </section></div>`;
+}
+function grantReport(c){
+  const f = c.form, S = c.signals, L = [], lab = (opts, v) => (opts.find(o => o[0] === v) || [v, v])[1];
+  const sup = (f.support||[]).filter(k => k !== "none").map(k => lab(SUPPORT, k));
+  L.push(`# Open source support: ${caseTitle(c)}`, "", `_Prepared with the FIN Open Source Procurement Toolkit (prototype) on ${fmtDate(new Date().toISOString())}. Edit freely before use._`, "");
+  L.push(`## What we will use`, "", [f.candidate || "To be identified", f.type ? `(${f.type}${f.version ? ", " + f.version : ""})` : ""].join(" ").trim() + (f.repoUrl ? `. Source: ${f.repoUrl}` : "."), "");
+  if(f.rationale || f.use) L.push(`## Why it is needed`, "", [f.rationale, f.use].filter(Boolean).join(" "), "");
+  L.push(`## What we ask funding for`, "", `- Type of support: ${sup.length ? sup.join(", ") : "No purchase; advice on options"}`, `- Scope: ${f.deliverable || "To be defined"}`, `- Provider or recipient: ${f.provider || "To be identified"}`, `- Budget and period: ${f.budget || "To be estimated"}`, "");
+  if(f.localTested) L.push(`## Experience with the project`, "", `Used before: ${f.localTested}.${f.testNotes ? " " + f.testNotes : ""}`, "");
+  if(S && S.ok){ const tiles = glanceTiles(S), T = tilesLight(tiles); L.push(`## Project health`, "", `Based on information pulled automatically from the project's repository${S.example ? " (illustrative example data)" : " on " + fmtDate(S.fetchedAt)}:`, "", ...tiles.map(t => `- ${tilePlain(t)}`), "", `Overall: ${T.word.toLowerCase()} (${T.n.ok} of ${T.rated} checks positive). This describes the repository; it is not a quality assessment.`, ""); }
+  const R = computeRoute(ctxOf(c), S, {});
+  L.push(`## Risks and institutional review`, "", `- Data: ${lab(DATA_OPTS, f.data)}`, `- Systems: ${lab(SYSTEMS_OPTS, f.systems)}`, `- Impact of failure: ${lab(IMPACT_OPTS, f.impact)}`, `- Clinical or safety-critical use: ${f.clinical || "unknown"}`, `- Institutional review: ${R.route === "light" ? "a lighter review is expected" : R.route === "extended" ? "an extended review is expected" : "scope to be clarified first"}${R.triggers.filter(t => t.kind !== "follow-up").length ? ", covering " + R.triggers.filter(t => t.kind !== "follow-up").map(t => t.text.replace(/\s*\((step \d|risks step)\)/g,"").replace(/\.$/,"").toLowerCase()).join("; ") : ""}.`, "");
+  if(S && S.ok){ const gaps = detectGaps(S).filter(g => !c.upstream || !c.upstream.selected || c.upstream.selected.includes(g.id)); if(gaps.length) L.push(`## Contribution back to the project`, "", `We will tell the developers which of these the project's repository is missing, so it becomes easier for institutions to support:`, "", ...gaps.map(g => `- ${g.title}`), ""); }
+  if(f.contact) L.push(`## Contact`, "", f.contact, "");
+  return L.join("\n");
+}
+function viewDependencies(c){
+  return `<div class="formv"><div class="row" style="justify-content:space-between"><h1 style="font-size:clamp(22px,3vw,30px)">Dependencies: ${h(caseTitle(c))}</h1>${c.depsTab ? `<button class="btn" data-act="close-tab">Close this tab</button>` : `<a class="btn" href="#form">← Back</a>`}</div>${dependencyPanel(c.signals)}</div>`;
+}
+function dependencyPanel(S){
+  const d=S && S.dependencies;
+  if(!d || d.status!=="retrieved") return `<section class="card"><h3>Dependency graph</h3><p>Dependency data ${S && S.example ? "is not part of this illustrative snapshot" + (S.fictional ? "" : ". Read the repository live") : "could not be retrieved"}. This does not mean there are no dependencies.</p>${d ? `<a href="${h(d.source)}" target="_blank" rel="noopener">Inspect GitHub dependency evidence</a>` : ""}<p class="hint">GitHub only. Access permissions, rate limits or disabled dependency analysis can prevent retrieval.</p></section>`;
+  const nodes=d.packages, lookup=new Map(nodes.map(p=>[p.id,p]));
+  const choices=nodes.filter(p=>d.edges.some(e=>e.from===p.id));
+  const root=choices.find(p=>p.id==="SPDXRef-Repository") || choices[0];
+  return `<section class="card"><h3>Dependency graph</h3><p class="hint">GitHub SBOM · ${h(d.created||"date not supplied")} · ${nodes.length} packages · ${d.edges.length} reported edges. Select a component to see which software it relies on. Dependent counts show structural importance; your team identifies what is critical to the intended use. Coverage depends on GitHub analysis and may omit services, plugins or system software.</p><label class="field">Component<select id="depRoot">${choices.map(p=>`<option value="${h(p.id)}" ${p===root?"selected":""}>${h(p.name)}</option>`).join("")}</select></label><div id="depGraph">${graphFor(d,root && root.id)}</div><details open><summary>Software components, criticality and licenses</summary><div style="overflow:auto"><table><thead><tr><th>Component</th><th>Version</th><th>Used by</th><th>Critical for this use?</th><th>Role / failure impact</th><th>License</th><th>Classification</th></tr></thead><tbody>${nodes.map(p=>`<tr><td>${h(p.name)}</td><td>${h(p.version)}</td><td>${dependentCount(d,p.id)} components</td><td><select aria-label="Criticality of ${h(p.name)}" data-dep-critical="${h(p.id)}">${[["","Not assessed"],["yes","Yes"],["no","No"]].map(([v,l])=>`<option value="${v}" ${(d.review?.[p.id]?.critical||"")===v?"selected":""}>${l}</option>`).join("")}</select></td><td><input aria-label="Role and failure impact of ${h(p.name)}" data-dep-note="${h(p.id)}" value="${h(d.review?.[p.id]?.note||"")}" placeholder="e.g. database; analysis stops without it"></td><td>${/^[A-Za-z0-9.-]+$/.test(p.license)&&p.license!=="NOASSERTION"&&!p.license.startsWith("LicenseRef-")?`<a href="https://spdx.org/licenses/${encodeURIComponent(p.license)}.html" target="_blank" rel="noopener">${h(p.license)}</a>`:h(p.license)}</td><td>${h(licenseClass(p.license))}</td></tr>`).join("")}</tbody></table></div></details><label class="field">Other critical software or services missing from this graph<textarea data-dep-context placeholder="Name, role, version if known, and what happens if unavailable">${h(d.context||"")}</textarea><span class="hint">For example: database server, operating system, external API, hardware driver or manually installed plugin. These notes do not create inferred SBOM edges.</span></label><a href="${h(d.source)}" target="_blank" rel="noopener">Source on GitHub</a></section>`;
+}
+function dependentCount(d,id){
+  const found=new Set(), queue=[id];
+  while(queue.length){const current=queue.shift();for(const edge of d.edges){if(edge.to===current && edge.from!==id && !found.has(edge.from)){found.add(edge.from);queue.push(edge.from);}}}
+  return found.size;
+}
+function saveDependencyInput(e){
+  const t=e.target, d=CASE && CASE.signals && CASE.signals.dependencies;if(!d)return;
+  const id=t.dataset.depCritical || t.dataset.depNote;
+  if(id){d.review=d.review||{};d.review[id]=d.review[id]||{};if(t.dataset.depCritical!==undefined)d.review[id].critical=t.value;else d.review[id].note=t.value;}
+  else if(t.hasAttribute("data-dep-context"))d.context=t.value;else return;
+  persist(CASE); if(CASE.depsTab && window.opener) window.opener.postMessage({ type:"fin-deps-edit", review:d.review||{}, context:d.context||"" }, (location.protocol === "file:" ? "*" : location.origin));
+  if(t.dataset.depCritical!==undefined){const select=document.getElementById("depRoot"),graph=document.getElementById("depGraph");if(select&&graph)graph.innerHTML=graphFor(d,select.value);}
+}
+document.addEventListener("input",saveDependencyInput);
+document.addEventListener("change",saveDependencyInput);
+function graphFor(d,id){
+  const source=d.packages.find(p=>p.id===id);
+  if(!source) return "<p>No dependency relationships reported. Inspect the component list; absence of edges is not proof of no dependencies.</p>";
+  const targets=d.edges.filter(e=>e.from===id).map(e=>d.packages.find(p=>p.id===e.to)).filter(Boolean);
+  const shown=targets.slice(0,24), height=Math.max(100,shown.length*62);
+  return `<p>${h(source.name)} depends on ${targets.length} reported components${targets.length>24?" (first 24 shown; all components are in the table)":""}.</p><div style="overflow:auto"><svg viewBox="0 0 800 ${height}" style="width:100%;min-width:560px" role="img" aria-label="Dependencies of ${h(source.name)}"><rect x="5" y="${height/2-24}" width="265" height="48" rx="8" fill="#e6eeee"/><text x="15" y="${height/2+4}" font-size="13">${h(source.name.slice(0,33))}</text>${shown.map((p,i)=>`<path d="M270 ${height/2} L330 ${i*62+28} L355 ${i*62+28}" fill="none" stroke="#63827c"/><rect x="355" y="${i*62+5}" width="435" height="48" rx="8" fill="#f2f5f4"/><text x="365" y="${i*62+24}" font-size="13">${h(p.name.slice(0,52))}</text><text x="365" y="${i*62+42}" font-size="11">${h(((p.version||"Version unspecified")+" · "+(d.review?.[p.id]?.critical==="yes"?"CRITICAL FOR THIS USE":"Criticality not confirmed")).slice(0,68))}</text>`).join("")}</svg></div>`;
+}
+document.addEventListener("change", e=>{if(e.target.id==="depRoot" && CASE && CASE.signals) document.getElementById("depGraph").innerHTML=graphFor(CASE.signals.dependencies,e.target.value);});
 
 route();
 </script></body></html>
