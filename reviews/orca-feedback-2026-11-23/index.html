@@ -281,6 +281,8 @@ textarea{min-height:96px}
 .roles{gap:14px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-block:8px 4px}
 .choice{display:grid;gap:10px;align-content:start;border:1.5px solid var(--line);background:var(--surface);border-radius:22px;padding:26px 28px}
+.roletags{display:flex;flex-wrap:wrap;gap:6px;margin:0} .roletags span{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent-soft-ink)}
+.choice.dark .roletags span{background:rgba(143,227,214,.18);color:var(--mint)}
 .choice h2{font:700 26px/1.1 var(--display);letter-spacing:-.02em;margin:0} .choice p{margin:0}
 .choice.dark{background:var(--fg);border-color:var(--fg);color:#fff} .choice.dark .small{color:rgba(255,255,255,.75)}
 .choice.dark .btn.go{background:var(--mint);border-color:var(--mint);color:var(--fg);font-size:16px;padding:13px 24px} .choice.dark .btn.go:hover{background:#fff;border-color:#fff}
@@ -1319,11 +1321,13 @@ function viewHome(){
   </section>
   <section class="choices">
     <div class="choice dark">
+      <p class="roletags"><span>Researcher</span><span>Software or hardware user</span></p>
       <h2>I want to request support</h2>
       <p><a class="btn go" href="#home" data-act="new-request">${CASE && !CASE.example ? "Continue my request" : "Start a request"}</a></p>
       <p class="small">Or start from an example:</p><p class="row">${ex("example-request")}</p>
     </div>
     <div class="choice">
+      <p class="roletags"><span>Procurement</span><span>Legal</span><span>Security</span><span>Research support staff</span></p>
       <h2>I want to review a request</h2>
       ${CASE && !CASE.example ? `<p><a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a></p><p class="small muted">Or review an example:</p>` : `<p class="small muted">Review an example request:</p>`}
       <p class="row">${ex("example-review")}</p>
