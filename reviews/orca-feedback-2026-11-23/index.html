@@ -328,6 +328,10 @@ textarea{min-height:96px}
 .arealist button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}
 .arealist button:hover{border-color:var(--fg)} .arealist .ampel{font-size:0}
 .stepper li:first-child,.stepper li:last-child{flex:1.6 1 0}
+.gitem{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--line)} .rv .qcard .gitem h3{font-size:18px;letter-spacing:-.01em;margin:0} .gitem .ampel{font-size:14px}
+.referbox{display:grid;gap:10px;background:var(--accent-soft);border-radius:14px;padding:16px}
+.rv .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rv .qcard.area{border-left:6px solid transparent}
 .autobox.slim{display:block;padding:10px 16px;font-size:14.5px;font-weight:500}
 .autobox.empty{background:var(--surface);border:1.5px dashed var(--line-strong);color:var(--fg)}
 .qcard{padding:30px 32px;gap:14px;border-radius:20px;border-color:transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28)}
@@ -1015,8 +1019,36 @@ const AREAS = [
   { id:"ownership", stage:4, name:"Ownership and review", always:true, from:[10], xw:["Q62","Q49"],
     check:"A named owner holds the decision and its conditions; post-award obligations and a review trigger are recorded." }
 ];
-const AREA_VERDICTS = [["ok","Sufficient"],["followup","Needs follow-up"],["refer","Refer to specialist"],["na","Not applicable"]];
-const AREA_VLABEL = Object.fromEntries(AREA_VERDICTS);
+const AREA_VERDICTS = [["ok","Approve"],["followup","Flag"],["refer","Refer to specialist"]];
+const AREA_VLABEL = Object.assign({ na:"Not applicable" }, Object.fromEntries(AREA_VERDICTS));
+// Review areas grouped by who would normally check them. One screen and one verdict per group.
+const REVIEW_GROUPS = [
+  { id:"need",       name:"Need and cost",               areas:["need","cost"],                      to:"other" },
+  { id:"legal",      name:"License and contract",        areas:["licensing","provider","funding"],   to:"legal" },
+  { id:"security",   name:"Security and data",           areas:["security","privacy"],               to:"security" },
+  { id:"continuity", name:"Maintenance and continuity",  areas:["continuity"],                       to:"other" },
+  { id:"safety",     name:"Accessibility and safety",    areas:["accessibility","hardware"],         to:"other" }
+];
+const SPECIALISTS = { legal:"the legal team", security:"information security", privacy:"data protection", other:"a specialist" };
+function activeGroups(c){ const act = activeAreas(c); return REVIEW_GROUPS.map(g => Object.assign({}, g, { list: act.filter(a => g.areas.includes(a.id)) })).filter(g => g.list.length); }
+function groupVerdict(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].verdict) || ""; }
+function groupNote(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].note) || ""; }
+function setGroup(c, gid, patch){ const g = activeGroups(c).find(x => x.id === gid); if(!g) return; g.list.forEach(a => { c.answers[a.id] = Object.assign({}, c.answers[a.id], patch); }); persist(c); }
+function syncOwnership(c){ if(!activeAreas(c).some(a => a.id === "ownership")) return; const d = c.ownership.decision || "open"; c.answers.ownership = Object.assign({}, c.answers.ownership, { verdict: d === "open" ? "" : d === "refer" ? "refer" : d === "proceed" ? "ok" : "followup", note: c.ownership.conditions || "" }); }
+function referMailto(c, gid){
+  const g = activeGroups(c).find(x => x.id === gid); if(!g) return "";
+  c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[gid] || {}; const who = r.to || g.to; const f = c.form;
+  const lines = [`Hello,`, ``, `Could you review the ${g.name.toLowerCase()} part of a request to support ${caseTitle(c)}?`, ``,
+    `Project: ${[f.candidate, f.repoUrl].filter(Boolean).join(" ")}`, `Submitted by: ${f.contact || "not given"}`,
+    `What is requested: ${f.deliverable || "not given"}`, `Provider or recipient: ${f.provider || "not given"}`, `Budget: ${f.budget || "not given"}`, ``,
+    `What needs your view:`].concat(g.list.map(a => `- ${a.name}: ${a.check}`))
+    .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean).length ? [``] : [])
+    .concat(g.list.map(a => { const sm = areaSignalSummary(a, c); return sm ? `Repository check, ${a.name.toLowerCase()}: ${sm.word.toLowerCase()} (${sm.ok} of ${sm.ok+sm.mixed+sm.bad} signals positive)` : null; }).filter(Boolean))
+    .concat(groupNote(c, g) ? [``, `Notes: ${groupNote(c, g)}`] : [])
+    .concat([``, `I can send the full request file. Thank you.`]);
+  return `mailto:${encodeURIComponent(r.email || "").replace(/%40/g,"@")}?subject=${encodeURIComponent(`Specialist review: ${caseTitle(c)} (${g.name.toLowerCase()})`)}&body=${encodeURIComponent(lines.join("\n"))}`;
+}
+function openRefer(c, gid){ const u = referMailto(c, gid); if(u) window.location.href = u; }
 
 function activeAreas(c){ const x = formToContext(c.form); return AREAS.filter(a => a.always || (a.when && a.when(x, c.form))); }
 function inactiveAreas(c){ const act = new Set(activeAreas(c).map(a => a.id)); return AREAS.filter(a => !act.has(a.id)); }
@@ -1197,9 +1229,9 @@ function upstreamIssueText(c, gaps){
   const S = c.signals; const inst = (c.form.contact || "").split(",").slice(-1)[0].trim() || "our institution";
   const title = gaps.length === 1 ? `Request from an institutional reviewer: ${gaps[0].title.toLowerCase()}` : `Request from an institutional reviewer: ${gaps.length} items that would ease procurement`;
   const L = [];
-  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. The review found the project in good shape overall; the items below are what the procurement review could not find and would need before an institution can contract with the project.`, "");
+  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall; the" : "The"} items listed at the end are what the procurement review could not find and would need before an institution can contract with the project.`, "");
+  L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`, "", `Items that would help:`, "");
   gaps.forEach((g, i) => { L.push(`${i+1}. ${g.title}`, `   Why it matters: ${g.why}`, `   What would help: ${g.ask}`, ""); });
-  L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`);
   return { title, body: L.join("\n") };
 }
 
@@ -1420,15 +1452,15 @@ function glanceTiles(S){
 // ---------- Staff review: one screen per step, like the request form ----------
 function reviewSteps(c){
   return [{ key:"overview", q:"The request at a glance", short:"Overview" }]
-    .concat(activeAreas(c).map(a => ({ key:"area:"+a.id, q:a.name, short:a.name, a })))
+    .concat(activeGroups(c).map(g => ({ key:"group:"+g.id, q:g.name, short:g.name, g })))
     .concat([{ key:"decision", q:"Record the decision", short:"Decision" }]);
 }
 function moveReviewStep(c,n){ const L = reviewSteps(c).length; c.ui.rstep = Math.max(0, Math.min(L-1, n)); route(); window.scrollTo(0,0); document.querySelector('.rv .qh')?.focus(); }
-function reviewProgressText(c){ const act = activeAreas(c); return `${act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length} of ${act.length} areas marked`; }
+function reviewProgressText(c){ const G = activeGroups(c); return `${G.filter(g => groupVerdict(c, g)).length} of ${G.length} sections marked`; }
 function viewReview(c){
   const steps = reviewSteps(c); const n = Math.max(0, Math.min(steps.length-1, c.ui.rstep||0)); const st = steps[n];
-  const marked = (t) => t.a && c.answers[t.a.id] && c.answers[t.a.id].verdict;
-  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${i===0 ? "Overview" : i===steps.length-1 ? "Decision" : i}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
+  const marked = (t) => t.g && groupVerdict(c, t.g);
+  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${h(t.short)}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
   let body = "";
   if(st.key === "overview"){
     const f = c.form; const usedBefore = [f.localTested ? f.localTested.charAt(0).toUpperCase() + f.localTested.slice(1) : "Not answered", f.testNotes].filter(Boolean).join(". ");
@@ -1438,14 +1470,14 @@ function viewReview(c){
         <dl class="summary">${rows.map(([l,k]) => `<dt>${h(l)}</dt><dd>${h((typeof k === "number" ? researcherText(c,k) : k) || "Not answered")}</dd>`).join("")}</dl>
         ${routeBanner(R)}</section>
       ${projectGlance(c, licensePanel(c.signals))}
-      <section class="card stack"><h3>What you will review</h3><p class="small muted">${act.length} areas apply to this request. You go through them one at a time, then record the decision.</p>
-        <ol class="arealist">${act.map((a,i) => { const sum = areaSignalSummary(a, c); const v = c.answers[a.id] && c.answers[a.id].verdict; return `<li><button type="button" data-rgostep="${i+1}"><span class="ampel ${sum ? sum.state : "none"}"><i aria-hidden="true"></i></span><span>${h(a.name)}</span><span class="small muted">${v ? h((AREA_VERDICTS.find(x => x[0]===v)||[])[1]) : "Not marked"}</span></button></li>`; }).join("")}</ol>
+      <section class="card stack"><h3>What you will review</h3><p class="small muted">${activeGroups(c).length} sections, grouped by who would normally check them. Then you record the decision.</p>
+        <ol class="arealist">${activeGroups(c).map((g,i) => { const v = groupVerdict(c, g); return `<li><button type="button" data-rgostep="${i+1}"><span class="ampel ${groupLight(c, g).state}"><i aria-hidden="true"></i></span><span>${h(g.name)} <span class="small muted" style="font-weight:400">${h(g.list.map(a => a.name).join(", "))}</span></span><span class="small muted">${v ? h(AREA_VLABEL[v]) : "Not marked"}</span></button></li>`; }).join("")}</ol>
         ${inact.length ? `<details class="small muted"><summary>Not needed for this request</summary><p style="padding-top:6px">${inact.map(a => h(a.name)).join(", ")}. These switch on when the answers change.</p></details>` : ""}
       </section>`;
-  } else if(st.a){
-    body = `<p class="small muted">Stage ${st.a.stage||2}: ${h(STAGES[(st.a.stage||2)-1].name)}</p>${renderArea(c, st.a)}`;
+  } else if(st.g){
+    body = renderGroup(c, st.g);
   } else {
-    body = `<section class="card qcard" id="decision"><h2 class="qh" tabindex="-1">Record the decision</h2>
+    body = `<section class="card qcard" id="decision"><h2 class="qh" tabindex="-1">Record the decision</h2>${activeAreas(c).some(a => a.id === "ownership") ? `<p class="small muted">${h(AREAS.find(a => a.id === "ownership").check)}</p>` : ""}
       <div class="seg dec">${Object.entries(DECISION).map(([k,v]) => `<label><input type="radio" name="decision" value="${k}" ${(c.ownership.decision||"open")===k?"checked":""}>${k==="open"?"Open":v}</label>`).join("")}</div>
       <div class="grid2">
         <label class="field">Decision owner <input type="text" data-own="owner" value="${h(c.ownership.owner||"")}" placeholder="Name, role"></label>
@@ -1466,13 +1498,13 @@ function viewReview(c){
   </div>`;
 }
 function viewReviewDone(c){
-  const act = activeAreas(c); const count = (k) => act.filter(a => c.answers[a.id] && c.answers[a.id].verdict === k).length;
-  const open = act.length - act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length;
+  const G = activeGroups(c); const count = (k) => G.filter(g => groupVerdict(c, g) === k).length;
+  const open = G.length - G.filter(g => groupVerdict(c, g)).length;
   return `<div class="formv"><section class="card qcard" style="text-align:center;justify-items:center;padding-block:48px">
     <p><span class="pill auto">Review complete</span></p>
     <h1>Review recorded</h1>
     <p class="lead" style="font-size:19px;max-width:46ch">${h(caseTitle(c))}: <b>${h(DECISION[c.ownership.decision||"open"])}</b>.</p>
-    <p class="small muted">${count("ok")} sufficient · ${count("followup")} need follow-up · ${count("refer")} referred · ${count("na")} not applicable${open ? ` · ${open} not marked` : ""}</p>
+    <p class="small muted">${count("ok")} approved · ${count("followup")} flagged · ${count("refer")} referred${open ? ` · ${open} not marked` : ""}</p>
     <div class="row" style="justify-content:center"><a class="btn primary" href="#report">Open the record</a><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Save review file</button></div>
     <p class="small muted">Nothing was submitted or stored. Download the record to keep it.</p>
     <p class="row" style="justify-content:center"><a class="btn" href="#home">Back to start</a><a class="btn ghost" href="#review">Edit the review</a></p>
@@ -1493,6 +1525,25 @@ function renderUpstream(c, inForm){
   ${inForm ? "</div>" : "</details>"}`;
 }
 function researcherText(c, n){ const t = TEN[n===4?1:n-1]; return tenAnswer(c, t); }
+function groupLight(c, g){ const n = { ok:0, bad:0, mixed:0 }; g.list.forEach(a => { const s = areaSignalSummary(a, c); if(s){ n.ok += s.ok; n.bad += s.bad; n.mixed += s.mixed; } }); return lightOf(n); }
+function renderGroup(c, g){
+  const v = groupVerdict(c, g); c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[g.id] || {}; const who = r.to || g.to;
+  const items = g.list.map(a => {
+    const sum = areaSignalSummary(a, c); const ev = areaEvidence(a, c); const rated = sum ? sum.ok + sum.mixed + sum.bad : 0;
+    const fromNums = [...new Set(a.from.map(n => n===4?2:n))].filter(n => { const t = TEN[n-1]; return !(t && (t.key === "licensing" || t.key === "maintenance")); });
+    const req = fromNums.map(n => researcherText(c, n)).filter(Boolean);
+    return `<div class="gitem"><div class="row" style="justify-content:space-between;align-items:baseline"><h3>${h(a.name)}</h3>${sum ? ampel({ state:sum.state, word:sum.word }, `${sum.ok} of ${rated}`) : `<span class="small muted">${areaRepoInformed(a) ? "No repository signal" : "Not a repository question"}</span>`}</div>
+      <p class="small">${h(a.check)}</p>
+      ${a.id === "continuity" && c.signals && c.signals.ok ? dependencyCallout(c.signals) : ""}
+      ${req.length || ev.length ? `<details class="small" data-evkey="${a.id}" ${c.ui.ev[a.id] ? "open" : ""}><summary>Learn more</summary><div class="stack" style="padding-top:6px">${req.map(t => `<p><b>Requester:</b> ${h(t)}</p>`).join("")}${ev.length ? `<div class="ev">${ev.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span></div>`).join("")}</div>` : ""}</div></details>` : ""}
+    </div>`; }).join("");
+  return `<section class="card qcard area ${v}" data-group="${g.id}"><h2 class="qh" tabindex="-1">${h(g.name)}</h2>
+    ${items}
+    <div class="seg">${AREA_VERDICTS.map(([k,l]) => `<label><input type="radio" name="g-${g.id}" value="${k}" data-group-verdict="${g.id}" ${v===k?"checked":""}>${l}</label>`).join("")}</div>
+    ${v === "refer" ? `<div class="referbox"><div class="grid2"><label class="field">Send to<select data-refer-to="${g.id}">${Object.entries(SPECIALISTS).map(([k,l]) => `<option value="${k}" ${who===k?"selected":""}>${h(l.charAt(0).toUpperCase()+l.slice(1))}</option>`).join("")}</select></label><label class="field">Email address (optional)<input type="email" data-refer-email="${g.id}" value="${h(r.email||"")}" placeholder="legal@university.edu"></label></div><div class="row"><button class="btn primary" data-act="refer-mail" data-g="${g.id}">Email ${h(SPECIALISTS[who])}</button><span class="small muted">Opens your email app with the request summarised.</span></div></div>` : ""}
+    <label class="field">Notes <textarea data-group-note="${g.id}" rows="2" placeholder="What was checked, or what is missing">${h(groupNote(c, g))}</textarea></label>
+  </section>`;
+}
 function renderArea(c, a){
   const ans = c.answers[a.id] || {}; const v = ans.verdict || ""; const sp = areaSpecialist(a, c); const sum = areaSignalSummary(a, c); const items = areaEvidence(a, c); const open = c.ui.open[a.id];
   const fromNums = [...new Set(a.from.map(n=>n===4?2:n))]; const isDraft = (n) => { const t = TEN[n-1]; return !!(t && (t.key === "licensing" || t.key === "maintenance") && c.signals && c.signals.ok); };
@@ -1619,7 +1670,7 @@ function viewAbout(){
       <p>The drafted note lists whichever of these the repository lacks:</p>
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
-      <p>Staff mark each area as sufficient, needs follow-up, refer to specialist or not applicable, and record the decision, its owner and any conditions. The toolkit never approves or rejects a request.</p></div></details>
+      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data; maintenance; accessibility and safety). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
   </section>
   <section class="card stack"><h3>Limits of this prototype</h3><ul class="small muted" style="margin:0;padding-left:18px"><li>It does not submit requests, grant permission or place orders.</li><li>Nothing is stored. Download the record, or save the request file to pass it on.</li><li>Project information read from a repository is a dated signal about one repository. It supports a review and does not replace one.</li><li>Contract language and checklists are not part of this version.</li></ul><p class="small muted">What is read from repositories, and from which services, is listed under <a href="#sources">Sources</a>.</p></section>`;
 }
@@ -1670,6 +1721,7 @@ document.addEventListener("click", async (e) => {
   if(act === "no-repo"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">Project, device or service you are considering <input type="text" id="startName" placeholder="e.g. a lab-built incubator, or “Unknown”"></label><p class="small muted">Without a repository link nothing is drafted; you answer everything yourself. You can add a link later under the project details.</p>`; $("#startName").focus(); return; }
   if(act === "token"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">GitHub token <span class="hint">optional; kept in memory for this visit only and sent only to api.github.com. Raises the anonymous limit of 60 requests an hour.</span><input type="password" id="startToken" value="${h(SETTINGS.ghToken)}" autocomplete="off" placeholder="github_pat_…"></label>`; $("#startToken").focus(); return; }
   if(!c) return;
+  if(act === "refer-mail"){ e.preventDefault(); openRefer(c, b.dataset.g); return; }
   if(act === "rstep-next" || act === "rstep-back"){e.preventDefault();moveReviewStep(c,(c.ui.rstep||0)+(act==="rstep-next"?1:-1));return;}
   if(act === "step-next" || act === "step-back"){e.preventDefault();moveStep(c,(c.ui.step||0)+(act==="step-next"?1:-1));return;}
   if(act === "fetch"){ e.preventDefault(); const u = $("#repoUrlField"); if(u) c.form.repoUrl = u.value.trim(); return runFetch(); }
@@ -1706,19 +1758,23 @@ function refreshRoute(c){ const box = $("#routeBox"); if(box) box.innerHTML = ro
 document.addEventListener("change", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
   if(t.id === "requestStep"){moveStep(c,Number(t.value));return;}
+  if(t.dataset.groupVerdict){ setGroup(c, t.dataset.groupVerdict, { verdict: t.value }); route(); if(t.value === "refer") openRefer(c, t.dataset.groupVerdict); return; }
+  if(t.dataset.referTo){ c.ui.refer = c.ui.refer || {}; c.ui.refer[t.dataset.referTo] = Object.assign({}, c.ui.refer[t.dataset.referTo], { to: t.value }); route(); return; }
   if(t.dataset.areaVerdict){ const id = t.dataset.areaVerdict; c.answers[id] = Object.assign({}, c.answers[id], { verdict: t.value }); persist(c); const art = t.closest(".area"); if(art) art.className = "area " + t.value; const progress=$("#reviewProgress"); if(progress) progress.textContent=reviewProgressText(c); }
   else if(t.dataset.f){ c.form[t.dataset.f] = t.value; persist(c); if(["type","data","systems","impact","clinical"].includes(t.dataset.f)) refreshRoute(c); }
   else if(t.dataset.fs){ const s = new Set(c.form.support||[]); if(t.checked) s.add(t.dataset.fs); else s.delete(t.dataset.fs); if(t.dataset.fs === "none" && t.checked) { s.clear(); s.add("none"); document.querySelectorAll('[data-fs]').forEach(x => { if(x.dataset.fs !== "none") x.checked = false; }); } else if(t.checked) { s.delete("none"); const n = document.querySelector('[data-fs="none"]'); if(n) n.checked = false; } c.form.support = SUPPORT.map(([k]) => k).filter(k => s.has(k)); persist(c); refreshRoute(c); }
   else if(t.dataset.gap){ const set = new Set(c.upstream.selected); if(t.checked) set.add(t.dataset.gap); else set.delete(t.dataset.gap); c.upstream.selected = detectGaps(c.signals).map(g => g.id).filter(id => set.has(id)); c.upstream.text = null; persist(c); const top = window.scrollY; route(); window.scrollTo({ top }); }
   else if(t.hasAttribute("data-upstream-sent")){ c.upstream.sent = t.checked; persist(c); }
   else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; persist(c); }
-  else if(t.name === "decision"){ c.ownership.decision = t.value; persist(c); }
+  else if(t.name === "decision"){ c.ownership.decision = t.value; syncOwnership(c); persist(c); }
 });
 document.addEventListener("input", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
   if(t.id === "upstreamText"){ c.upstream.text = t.value; persist(c); }
+  else if(t.dataset.groupNote){ setGroup(c, t.dataset.groupNote, { note: t.value }); }
+  else if(t.dataset.referEmail){ c.ui.refer = c.ui.refer || {}; c.ui.refer[t.dataset.referEmail] = Object.assign({}, c.ui.refer[t.dataset.referEmail], { email: t.value }); }
   else if(t.dataset.areaNote){ c.answers[t.dataset.areaNote] = Object.assign({}, c.answers[t.dataset.areaNote], { note: t.value }); persist(c); }
-  else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; persist(c); }
+  else if(t.dataset.own){ c.ownership[t.dataset.own] = t.value; syncOwnership(c); persist(c); }
   else if(t.dataset.f){ c.form[t.dataset.f] = t.value; persist(c); if(t.dataset.f === "objective" || t.dataset.f === "candidate"){ const h1 = $("#caseTitle"); if(h1) h1.textContent = caseTitle(c); } }
 });
 
