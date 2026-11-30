@@ -1349,7 +1349,7 @@ function exampleBanner(c, role){
   return `<div class="banner info"><b>Example request: ${h(ex.title)}.</b> ${h(ex.note)} ${!HOSTED && ex.live ? `<a href="#" data-act="fetch">Read the repository live</a> · ` : ""}<a href="#${role === "reviewer" ? "form" : "review"}">Switch to the ${role === "reviewer" ? "request form" : "staff review"}</a> · <a href="#home" data-act="start-own">Start your own request</a></div>`;
 }
 
-const UPSTREAM_STEP = { n:11, key:"upstream", q:"Share the analysis with the developer team (optional)", xw:[] };
+const UPSTREAM_STEP = { n:11, key:"upstream", q:"Share this evaluation with the developers (optional)", xw:[] };
 // The request starts with the project and its link, then the requester describes their work.
 // Seven steps. A step can show more than one card (keys). The research objective is no longer asked.
 const RECORD_STEPS = [TEN[9], TEN[2], TEN[4], TEN[1], TEN[8], TEN[5], TEN[6], TEN[7]];
@@ -1360,7 +1360,7 @@ const REQUEST_STEPS = [
   { q:"Risks", keys:["exposure"] },
   { q:"License", keys:["licensing"], auto:true },
   { q:"Maintenance", keys:["maintenance"], auto:true },
-  { q:"Share with the developer team", keys:["upstream"] }
+  { q:"Share with the developers", keys:["upstream"] }
 ];
 const WHY = {
  objective:"Staff need to know what the request is for.",
