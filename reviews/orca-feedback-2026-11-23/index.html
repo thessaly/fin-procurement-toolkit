@@ -315,6 +315,19 @@ textarea{min-height:96px}
 .lights li{display:flex;gap:10px;align-items:center} .lights i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--line-strong)}
 .depcall{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--accent)}
 .depcall b{font-size:16px}
+.rv .qh{font-size:28px;line-height:1.1;letter-spacing:-.025em;outline:none}
+.rv .area{padding:30px 32px;border-radius:20px;border:0;border-left:6px solid transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28);gap:14px}
+.rv .ahead{flex-direction:column;align-items:stretch} .rv .ahead h3{font-size:28px;line-height:1.1;letter-spacing:-.025em}
+.rv .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:min-content;align-content:start;align-self:start;width:100%;border:0;gap:8px;overflow:visible}
+.rv .seg label{border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14.5px;justify-content:center}
+.rv .seg label:has(input:checked){border-color:var(--accent)}
+.summary{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:8px 18px;margin:0;font-size:15px}
+.summary dt{color:var(--muted);font-weight:600} .summary dd{margin:0;white-space:pre-line}
+@media (max-width:560px){ .summary{grid-template-columns:1fr} .summary dd{margin-bottom:6px} }
+.arealist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.arealist button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;color:var(--fg);cursor:pointer}
+.arealist button:hover{border-color:var(--fg)} .arealist .ampel{font-size:0}
+.stepper li:first-child,.stepper li:last-child{flex:1.6 1 0}
 .autobox.slim{display:block;padding:10px 16px;font-size:14.5px;font-weight:500}
 .autobox.empty{background:var(--surface);border:1.5px dashed var(--line-strong);color:var(--fg)}
 .qcard{padding:30px 32px;gap:14px;border-radius:20px;border-color:transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28)}
@@ -1219,7 +1232,7 @@ function newCase(repoUrl, candidate){ const f = emptyForm(); f.repoUrl = repoUrl
 function route(){
   const view = (location.hash || "#home").slice(1);
   document.querySelectorAll("nav.main a").forEach(a => a.removeAttribute("aria-current"));
-  const navKey = ["form","report","review","dependencies","done"].includes(view) ? "home" : view;
+  const navKey = ["form","report","review","dependencies","done","reviewdone"].includes(view) ? "home" : view;
   const na = document.querySelector(`nav.main a[data-nav="${navKey}"]`); if(na) na.setAttribute("aria-current","page");
   const app = $("#app");
   if(view === "form" && CASE) app.innerHTML = viewForm(CASE);
@@ -1227,6 +1240,7 @@ function route(){
   else if(view === "review" && CASE) app.innerHTML = viewReview(CASE);
   else if(view === "dependencies" && CASE) app.innerHTML = viewDependencies(CASE);
   else if(view === "done" && CASE) app.innerHTML = viewDone(CASE);
+  else if(view === "reviewdone" && CASE) app.innerHTML = viewReviewDone(CASE);
   else if(view === "about") app.innerHTML = viewAbout();
   else if(view === "sources") app.innerHTML = viewSources();
   else app.innerHTML = viewHome();
@@ -1403,33 +1417,66 @@ function glanceTiles(S){
 }
 
 // ---------- Institutional staff review (areas switched on by the answers) ----------
+// ---------- Staff review: one screen per step, like the request form ----------
+function reviewSteps(c){
+  return [{ key:"overview", q:"The request at a glance", short:"Overview" }]
+    .concat(activeAreas(c).map(a => ({ key:"area:"+a.id, q:a.name, short:a.name, a })))
+    .concat([{ key:"decision", q:"Record the decision", short:"Decision" }]);
+}
+function moveReviewStep(c,n){ const L = reviewSteps(c).length; c.ui.rstep = Math.max(0, Math.min(L-1, n)); route(); window.scrollTo(0,0); document.querySelector('.rv .qh')?.focus(); }
+function reviewProgressText(c){ const act = activeAreas(c); return `${act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length} of ${act.length} areas marked`; }
 function viewReview(c){
-  const act = activeAreas(c), inact = inactiveAreas(c); const marked = act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length;
-  return `
-  <div class="formv">
-    <header class="casehead">
-      <div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Institutional staff review</p><h1 style="font-size:clamp(22px,3vw,30px)">${h(caseTitle(c))}</h1><p class="muted small">${act.length} areas apply to this request. Mark each and note what was done.</p></div>
-      <div class="row"><a class="btn small" href="#form">Request form</a><a class="btn small primary" href="#report">Record</a></div>
-    </header>
-    ${exampleBanner(c, "reviewer")}${stageStrip([2,3,4])}
-    ${projectGlance(c, licensePanel(c.signals))}
-    <p class="small muted num" id="reviewProgress" aria-live="polite">${marked}/${act.length} areas marked</p>
-    <div class="areas">${[2,3,4].map(n => { const list = act.filter(a => (a.stage||2) === n); return list.length ? `<h2 class="stageh">Stage ${n} · ${h(STAGES[n-1].name)}</h2>` + list.map(a => renderArea(c, a)).join("") : ""; }).join("")}</div>
-    ${inact.length ? `<details class="small muted"><summary>Not triggered by this request: ${inact.map(a => h(a.name)).join(", ")}</summary><p style="padding-top:6px">These areas switch on when the answers change (for example data that is not public, a paid provider, shared systems, or physical hardware).</p></details>` : ""}
-    ${renderUpstream(c)}
-    <section class="card stack" id="decision">
-      <h3>Decision record</h3>
+  const steps = reviewSteps(c); const n = Math.max(0, Math.min(steps.length-1, c.ui.rstep||0)); const st = steps[n];
+  const marked = (t) => t.a && c.answers[t.a.id] && c.answers[t.a.id].verdict;
+  const stepper = `<nav class="stepper" aria-label="Review steps"><ol>${steps.map((t,i) => `<li><button type="button" data-rgostep="${i}" class="${i===n ? "cur" : (i<n || marked(t)) ? "done" : ""}" ${i===n?'aria-current="step"':""} title="${h(t.q)}"><span>${i===0 ? "Overview" : i===steps.length-1 ? "Decision" : i}</span></button></li>`).join("")}</ol><p id="stepStatus" aria-live="polite">Step ${n+1} of ${steps.length}. <span id="reviewProgress">${reviewProgressText(c)}</span>.</p></nav>`;
+  let body = "";
+  if(st.key === "overview"){
+    const f = c.form; const usedBefore = [f.localTested ? f.localTested.charAt(0).toUpperCase() + f.localTested.slice(1) : "Not answered", f.testNotes].filter(Boolean).join(". ");
+    const rows = [["Submitted by",10],["Project",3],["Help requested",5],["How it will be used",2],["Used before",usedBefore],["Risks",6]];
+    const R = computeRoute(ctxOf(c), c.signals, {}); const act = activeAreas(c), inact = inactiveAreas(c);
+    body = `<section class="card qcard"><h2 class="qh" tabindex="-1">The request at a glance</h2>
+        <dl class="summary">${rows.map(([l,k]) => `<dt>${h(l)}</dt><dd>${h((typeof k === "number" ? researcherText(c,k) : k) || "Not answered")}</dd>`).join("")}</dl>
+        ${routeBanner(R)}</section>
+      ${projectGlance(c, licensePanel(c.signals))}
+      <section class="card stack"><h3>What you will review</h3><p class="small muted">${act.length} areas apply to this request. You go through them one at a time, then record the decision.</p>
+        <ol class="arealist">${act.map((a,i) => { const sum = areaSignalSummary(a, c); const v = c.answers[a.id] && c.answers[a.id].verdict; return `<li><button type="button" data-rgostep="${i+1}"><span class="ampel ${sum ? sum.state : "none"}"><i aria-hidden="true"></i></span><span>${h(a.name)}</span><span class="small muted">${v ? h((AREA_VERDICTS.find(x => x[0]===v)||[])[1]) : "Not marked"}</span></button></li>`; }).join("")}</ol>
+        ${inact.length ? `<details class="small muted"><summary>Not needed for this request</summary><p style="padding-top:6px">${inact.map(a => h(a.name)).join(", ")}. These switch on when the answers change.</p></details>` : ""}
+      </section>`;
+  } else if(st.a){
+    body = `<p class="small muted">Stage ${st.a.stage||2}: ${h(STAGES[(st.a.stage||2)-1].name)}</p>${renderArea(c, st.a)}`;
+  } else {
+    body = `<section class="card qcard" id="decision"><h2 class="qh" tabindex="-1">Record the decision</h2>
+      <div class="seg dec">${Object.entries(DECISION).map(([k,v]) => `<label><input type="radio" name="decision" value="${k}" ${(c.ownership.decision||"open")===k?"checked":""}>${k==="open"?"Open":v}</label>`).join("")}</div>
       <div class="grid2">
         <label class="field">Decision owner <input type="text" data-own="owner" value="${h(c.ownership.owner||"")}" placeholder="Name, role"></label>
-        <label class="field">Operational owner after award <input type="text" data-own="operator" value="${h(c.ownership.operator||"")}" placeholder="Who runs and maintains it"></label>
+        <label class="field">Who runs it afterwards <input type="text" data-own="operator" value="${h(c.ownership.operator||"")}" placeholder="Team or person"></label>
         <label class="field">Review date <input type="date" data-own="reviewDate" value="${h(c.ownership.reviewDate||"")}"></label>
-        <label class="field">Review trigger <input type="text" data-own="reviewTrigger" value="${h(c.ownership.reviewTrigger||"")}" placeholder="e.g. contract renewal, upstream archived"></label>
+        <label class="field">Review again when <input type="text" data-own="reviewTrigger" value="${h(c.ownership.reviewTrigger||"")}" placeholder="e.g. contract renewal"></label>
       </div>
-      <label class="field">Conditions <textarea data-own="conditions" placeholder="e.g. support contract with a signable counterparty; security contact named; exit path documented">${h(c.ownership.conditions||"")}</textarea></label>
-      <div class="seg">${Object.entries(DECISION).map(([k,v]) => `<label><input type="radio" name="decision" value="${k}" ${(c.ownership.decision||"open")===k?"checked":""}>${k==="open"?"Open":v}</label>`).join("")}</div>
-      <div class="row"><a class="btn primary" href="#report">Open the record</a><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Download JSON</button></div>
+      <label class="field">Conditions <textarea data-own="conditions" rows="2" placeholder="e.g. security contact named; exit path documented">${h(c.ownership.conditions||"")}</textarea></label>
     </section>
+    ${renderUpstream(c)}`;
+  }
+  return `<div class="formv rv">
+    <header class="casehead"><div class="stack" style="gap:4px;min-width:0"><p class="eyebrow">Staff review</p><h1 id="caseTitle">${h(caseTitle(c))}</h1></div></header>
+    ${exampleBanner(c, "reviewer")}
+    ${stepper}
+    ${body}
+    <div class="row stepnav"><button class="btn" data-act="rstep-back" ${n===0?"disabled":""}>Previous</button>${n < steps.length-1 ? `<button class="btn primary" data-act="rstep-next">${n===0 ? "Start the review" : "Next step"}</button>` : `<a class="btn primary" href="#reviewdone">Finish review</a>`}</div>
   </div>`;
+}
+function viewReviewDone(c){
+  const act = activeAreas(c); const count = (k) => act.filter(a => c.answers[a.id] && c.answers[a.id].verdict === k).length;
+  const open = act.length - act.filter(a => c.answers[a.id] && c.answers[a.id].verdict).length;
+  return `<div class="formv"><section class="card qcard" style="text-align:center;justify-items:center;padding-block:48px">
+    <p><span class="pill auto">Review complete</span></p>
+    <h1>Review recorded</h1>
+    <p class="lead" style="font-size:19px;max-width:46ch">${h(caseTitle(c))}: <b>${h(DECISION[c.ownership.decision||"open"])}</b>.</p>
+    <p class="small muted">${count("ok")} sufficient · ${count("followup")} need follow-up · ${count("refer")} referred · ${count("na")} not applicable${open ? ` · ${open} not marked` : ""}</p>
+    <div class="row" style="justify-content:center"><a class="btn primary" href="#report">Open the record</a><button class="btn" data-act="export-md">Download Markdown</button><button class="btn" data-act="export-json">Save review file</button></div>
+    <p class="small muted">Nothing was submitted or stored. Download the record to keep it.</p>
+    <p class="row" style="justify-content:center"><a class="btn" href="#home">Back to start</a><a class="btn ghost" href="#review">Edit the review</a></p>
+  </section></div>`;
 }
 function renderUpstream(c, inForm){
   const S = c.signals; if(!S || !S.ok) return inForm ? `<p class="small muted">Add the project's repository link in step 1 and the toolkit will list what the project is missing and draft the note for you.</p>` : `<section class="card stack" id="upstream"><h3>Feedback to the project</h3><p class="small muted">Once the repository has been read, the gaps it shows can be flagged to the project owners from here.</p></section>`;
@@ -1612,6 +1659,7 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("click", async (e) => {
   const gs = e.target.closest("[data-gostep]"); if(gs && CASE){ moveStep(CASE, Number(gs.dataset.gostep)); return; }
+  const rgs = e.target.closest("[data-rgostep]"); if(rgs && CASE){ moveReviewStep(CASE, Number(rgs.dataset.rgostep)); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act; const c = CASE;
   if(act === "example-request"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); location.hash="#form"; route(); return; }
@@ -1622,6 +1670,7 @@ document.addEventListener("click", async (e) => {
   if(act === "no-repo"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">Project, device or service you are considering <input type="text" id="startName" placeholder="e.g. a lab-built incubator, or “Unknown”"></label><p class="small muted">Without a repository link nothing is drafted; you answer everything yourself. You can add a link later under the project details.</p>`; $("#startName").focus(); return; }
   if(act === "token"){ e.preventDefault(); const x = $("#startExtra"); x.hidden = false; x.innerHTML = `<label class="field">GitHub token <span class="hint">optional; kept in memory for this visit only and sent only to api.github.com. Raises the anonymous limit of 60 requests an hour.</span><input type="password" id="startToken" value="${h(SETTINGS.ghToken)}" autocomplete="off" placeholder="github_pat_…"></label>`; $("#startToken").focus(); return; }
   if(!c) return;
+  if(act === "rstep-next" || act === "rstep-back"){e.preventDefault();moveReviewStep(c,(c.ui.rstep||0)+(act==="rstep-next"?1:-1));return;}
   if(act === "step-next" || act === "step-back"){e.preventDefault();moveStep(c,(c.ui.step||0)+(act==="step-next"?1:-1));return;}
   if(act === "fetch"){ e.preventDefault(); const u = $("#repoUrlField"); if(u) c.form.repoUrl = u.value.trim(); return runFetch(); }
   if(act === "showlog"){ e.preventDefault(); const l = $("#fetchLogBox"); if(l) l.hidden = !l.hidden; return; }
@@ -1648,7 +1697,7 @@ function importCase(text){
   if(d.upstream && Array.isArray(d.upstream.selected)) c.upstream = d.upstream;
   const S = d.signals;
   if(S && S.ok && S.license && S.files && S.activity && S.people && S.issues && S.meta){ S.errors = Array.isArray(S.errors) ? S.errors : []; try { c.evidence = deriveEvidence(S); c.signals = S; } catch(err){ c.signals = null; c.evidence = {}; } }
-  CASE = c; location.hash = "#review"; route(); toast("Request opened. Repository information is as saved on " + fmtDate(S && S.fetchedAt ? S.fetchedAt : c.createdAt) + "; re-read it before a decision.");
+  c.ui.rstep = 0; CASE = c; location.hash = "#review"; route(); toast("Request opened. Repository information is as saved on " + fmtDate(S && S.fetchedAt ? S.fetchedAt : c.createdAt) + "; re-read it before a decision.");
 }
 document.addEventListener("change", (e) => { if(e.target.id !== "importFile") return; const f = e.target.files && e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importCase(String(r.result)); r.readAsText(f); e.target.value = ""; });
 
@@ -1657,7 +1706,7 @@ function refreshRoute(c){ const box = $("#routeBox"); if(box) box.innerHTML = ro
 document.addEventListener("change", (e) => {
   const t = e.target; const c = CASE; if(!c) return;
   if(t.id === "requestStep"){moveStep(c,Number(t.value));return;}
-  if(t.dataset.areaVerdict){ const id = t.dataset.areaVerdict; c.answers[id] = Object.assign({}, c.answers[id], { verdict: t.value }); persist(c); const art = t.closest(".area"); if(art) art.className = "area " + t.value; const progress=$("#reviewProgress"); if(progress) progress.textContent=`${activeAreas(c).filter(a=>c.answers[a.id]?.verdict).length}/${activeAreas(c).length} areas marked`; }
+  if(t.dataset.areaVerdict){ const id = t.dataset.areaVerdict; c.answers[id] = Object.assign({}, c.answers[id], { verdict: t.value }); persist(c); const art = t.closest(".area"); if(art) art.className = "area " + t.value; const progress=$("#reviewProgress"); if(progress) progress.textContent=reviewProgressText(c); }
   else if(t.dataset.f){ c.form[t.dataset.f] = t.value; persist(c); if(["type","data","systems","impact","clinical"].includes(t.dataset.f)) refreshRoute(c); }
   else if(t.dataset.fs){ const s = new Set(c.form.support||[]); if(t.checked) s.add(t.dataset.fs); else s.delete(t.dataset.fs); if(t.dataset.fs === "none" && t.checked) { s.clear(); s.add("none"); document.querySelectorAll('[data-fs]').forEach(x => { if(x.dataset.fs !== "none") x.checked = false; }); } else if(t.checked) { s.delete("none"); const n = document.querySelector('[data-fs="none"]'); if(n) n.checked = false; } c.form.support = SUPPORT.map(([k]) => k).filter(k => s.has(k)); persist(c); refreshRoute(c); }
   else if(t.dataset.gap){ const set = new Set(c.upstream.selected); if(t.checked) set.add(t.dataset.gap); else set.delete(t.dataset.gap); c.upstream.selected = detectGaps(c.signals).map(g => g.id).filter(id => set.has(id)); c.upstream.text = null; persist(c); const top = window.scrollY; route(); window.scrollTo({ top }); }
