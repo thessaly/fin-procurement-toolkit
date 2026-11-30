@@ -1329,7 +1329,6 @@ function viewHome(){
       <p class="row">${ex("example-review")}</p>
     </div>
   </section>
-  <p class="small muted" style="max-width:760px"><b>Why is this toolkit necessary?</b><br>There is, of course, no need to pay to use free software. This toolkit is for making it easier to support open source software or hardware you already use, for example paying for hosting, commissioning improvements, funding a project you are a fan of, or buying equipment built from open designs.<br><br>Prototype: nothing is submitted or stored. Download the record to keep it.</p>
   <section class="stack">
     <h2>How it works</h2>
     <div class="howto">
@@ -1673,13 +1672,12 @@ function viewReport(c){
 // ---------- About / Sources ----------
 function viewAbout(){
   return `
-  <section class="stack"><p class="eyebrow">About</p><h1>When to use this toolkit</h1><p class="muted" style="max-width:64ch">Use this prototype to prepare a concrete request for your institution to fund or organise open-source support. Describe the work, the provider or internal team, and the expected cost. Institutional staff then check the relevant information and agree next steps. It can support universities and other research organisations; it does not grant permission or place orders.</p></section>
-  <div class="grid2">
-    <section class="card stack"><p class="eyebrow">Who does what</p><h3>Two roles</h3>
-      <div class="grid2"><div><h4>Requester</h4><p class="small muted">A researcher, librarian or anyone asking for support. Describes the need, what the institution should fund or organise, who would provide it and the expected cost, then saves a request file for staff.</p></div>
-      <div><h4>Institutional staff</h4><p class="small muted">Procurement, IT, library or research support staff. Open the request file, review the areas that apply, involve specialist colleagues where needed and record the decision and its owner.</p></div></div></section>
-    <section class="card stack"><p class="eyebrow">The pathway</p><h3>Four stages</h3><ol class="small muted" style="margin:0;padding-left:18px">${STAGES.map(s => `<li><b>${h(s.name)}</b> (${h(s.owner.toLowerCase())}). ${h(s.blurb)}</li>`).join("")}</ol></section>
-  </div>
+  <section class="stack" style="max-width:68ch"><h1>About</h1>
+    <p class="lead" style="font-size:20px;line-height:1.45">Free software costs nothing to use, but someone has to maintain it. This toolkit helps researchers ask their institution to pay for that, and helps staff decide.</p>
+    <p class="muted">For example: hosting a service, commissioning improvements, funding a project you rely on, or buying equipment built from open designs.</p>
+    <p class="small muted">Prototype: nothing is submitted or stored. Download the record to keep it.</p>
+  </section>
+  <section class="card stack"><h3>How it works</h3><ul style="margin:0;padding-left:18px"><li><b>Researchers</b> describe the request in seven steps. The toolkit reads the project's repository and fills in two of them.</li><li><b>Staff</b> review it section by section, refer questions to specialists by email, and record a decision.</li><li><b>Developers</b> can receive a note on what institutions need before they can fund the project.</li></ul></section>
   <section class="card stack"><h3>How the toolkit decides</h3><p class="small muted">The toolkit suggests; people decide. Every rule it applies is listed here.</p>
     <details class="src"><summary>Which review is suggested</summary><div class="stack small" style="padding-top:8px">
       <p><b>Extended review</b> if any one of these is true. Otherwise a <b>lighter review</b>.</p>
@@ -1709,8 +1707,7 @@ function viewAbout(){
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
       <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data, which includes clinical use of software when declared; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
-  </section>
-  <section class="card stack"><h3>Limits of this prototype</h3><ul class="small muted" style="margin:0;padding-left:18px"><li>It does not submit requests, grant permission or place orders.</li><li>Nothing is stored. Download the record, or save the request file to pass it on.</li><li>Project information read from a repository is a dated signal about one repository. It supports a review and does not replace one.</li><li>Contract language and checklists are not part of this version.</li></ul><p class="small muted">What is read from repositories, and from which services, is listed under <a href="#sources">Sources</a>.</p></section>`;
+  </section>`;
 }
 function viewSources(){
   const rows = SRC_ORDER.map(k => SOURCES[k]).filter(Boolean);
