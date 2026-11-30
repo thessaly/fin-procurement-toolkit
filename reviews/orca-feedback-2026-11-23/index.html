@@ -574,7 +574,7 @@ function classifyEntries(names, dirs){
     codeOfConduct: has(/^code[-_]?of[-_]?conduct(\.|$)/i), security: has(/^security(\.|$)/i), governance: has(/^governance(\.|$)/i),
     maintainers: has(/^(maintainers|authors|codeowners)(\.|$)/i), roadmap: has(/^roadmap(\.|$)/i), changelog: has(/^(changelog|changes|history|news|releases)(\.|$)/i),
     citation: has(/^citation(\.cff)?$/i), codemeta: has(/^codemeta\.json$/i), support: has(/^support(\.|$)/i), funding: has(/^funding(\.yml|\.yaml|\.md)?$/i),
-    docsDir: dirs.find(d => /^(docs?|documentation|wiki|manual)$/i.test(d)) || null,
+    docsDir: dirs.find(d => /^(docs?|documentation|wiki|manuals?|guides?|instructions|assembly[-_ ]?instructions|build[-_ ]?instructions)$/i.test(d)) || null,
     testsDir: dirs.find(d => /^(tests?|spec|__tests__|testing)$/i.test(d)) || null,
     dependabot: null, renovate: has(/^(renovate\.json5?|\.renovaterc(\.json)?)$/i), ciFile: has(/^(\.gitlab-ci\.yml|\.travis\.yml|azure-pipelines\.yml|jenkinsfile|\.drone\.yml|\.woodpecker\.ya?ml|appveyor\.yml|\.circleci)$/i),
     manifests: names.filter(n => MANIFESTS.includes(n) || /\.csproj$/i.test(n)),
@@ -707,7 +707,7 @@ async function fetchGitLab(ref, token){
   const spdx = proj.license && proj.license.key ? normalizeGitLabLicense(proj.license.key) : null;
   const signals = {
     ok:true, source:"GitLab", host: ref.host, owner: ref.owner, repo: ref.repo, url: proj.web_url, fetchedAt: new Date().toISOString(),
-    meta: { description: proj.description, homepage: null, archived: !!proj.archived, fork: !!proj.forked_from_project, createdAt: proj.created_at, pushedAt: proj.last_activity_at, defaultBranch: proj.default_branch, stars: proj.star_count, forks: proj.forks_count, topics: proj.topics||[], hasIssues: proj.issues_enabled !== false, hasWiki: proj.wiki_enabled, visibility: proj.visibility },
+    meta: { description: proj.description, homepage: ((proj.description || "").match(/https?:\/\/[^\s)]+/) || [null])[0], archived: !!proj.archived, fork: !!proj.forked_from_project, createdAt: proj.created_at, pushedAt: proj.last_activity_at, defaultBranch: proj.default_branch, stars: proj.star_count, forks: proj.forks_count, topics: proj.topics||[], hasIssues: proj.issues_enabled !== false, hasWiki: proj.wiki_enabled, visibility: proj.visibility },
     license: { spdx, name: licKey, url: proj.license_url || null, osi: spdx ? OSI_SPDX.has(spdx) : null, hardware: spdx ? HW_SPDX.has(spdx) : null },
     community: null,
     files, people: { contributorsCount: cl.length, contributorsCapped: cl.length >= 100, topShare: total ? (sorted[0].commits||0)/total : null, top3Share: total ? sorted.slice(0,3).reduce((a,c)=>a+(c.commits||0),0)/total : null, recentAuthors: Array.isArray(commits) ? new Set(commits.map(c=>c.author_email||c.author_name)).size : null },
@@ -959,7 +959,7 @@ const TEN = [
   { n:6, key:"exposure",   q:"Determining the risks", xw:["Q31","Q33","Q52","Q58"] },
   { n:7, key:"licensing",  q:"Check the project information: license", label:"License, design rights and known obligations", hint:"Identify the license and permission to use, modify, distribute or fabricate. Include dependency obligations. Unknown is acceptable and creates a follow-up.", xw:["Q03","Q04","Q05","Q06","Q07","Q53"], auto:true },
   { n:8, key:"maintenance",q:"Check the project information: maintenance", label:"Available support and continuity", hint:"Name actual maintainer / supplier availability and your team's capacity. Explain what happens if support or funding stops.", xw:["Q08","Q10","Q14","Q16","Q23","Q24","Q25","Q26","Q27","Q43","Q44","Q45","Q46","Q47"], auto:true },
-  { n:9, key:"resources",  q:"Have you already used this software in the past?", label:"Resources, cost and acceptance", hint:"Estimate staff effort and lifecycle cost. Include practical testing, documentation, accessibility and hardware acceptance where relevant. Unknown is acceptable.", xw:["Q18","Q19","Q20","Q21","Q22","Q28","Q29","Q30","Q32","Q48","Q49","Q50","Q51","Q57"], auto:true },
+  { n:9, key:"resources",  q:"Have you already used this software or hardware in the past?", label:"Resources, cost and acceptance", hint:"Estimate staff effort and lifecycle cost. Include practical testing, documentation, accessibility and hardware acceptance where relevant. Unknown is acceptable.", xw:["Q18","Q19","Q20","Q21","Q22","Q28","Q29","Q30","Q32","Q48","Q49","Q50","Q51","Q57"], auto:true },
   { n:10,key:"contact",    q:"Who is submitting this request?", label:"Research team contact and responsible unit", hint:"Person or role, and unit. No notification is sent.", xw:["Q49","Q59","Q60","Q62"] }
 ];
 
@@ -1108,7 +1108,7 @@ function tilePlain(t){
     "Activity":{ ok:"Actively maintained", warn:"Activity is slowing", bad:"No recent activity", none:"Activity unknown" },
     "Maintainers":{ ok:"Work is shared among several people", warn:"Relies on a few people", bad:"Relies on one person", none:"Unknown" },
     "Security":{ ok:"Has a way to report security problems", warn:"No way to report security problems", bad:"Has known security problems" },
-    "Documentation":{ ok:"Well documented", warn:"Partly documented", bad:"Little documentation" },
+    "Documentation":{ ok:"Has a README and documentation", warn:"Has a README, but no separate documentation found", bad:"No README or documentation found" },
     "OpenSSF Scorecard":{ ok:"Good score for security practices", warn:"Mixed score for security practices", bad:"Low score for security practices", none:"No security practices score" } };
   return (P[t.label] && P[t.label][t.state]) || t.word;
 }
@@ -1467,8 +1467,9 @@ function glanceTiles(S){
   else t.push({ label:"Maintainers", value: `${P.recentAuthors ?? "—"} active authors`, state: P.recentAuthors >= 3 ? "ok" : P.recentAuthors >= 1 ? "warn" : "none", word: P.recentAuthors >= 3 ? "Several" : P.recentAuthors >= 1 ? "Few" : "Unknown", sub:"last 90 days" });
   const vuln = sc && sc.checks && sc.checks["Vulnerabilities"]; const vulnBad = vuln && vuln.score != null && vuln.score >= 0 && vuln.score < 7;
   t.push({ label:"Security", value: F.security ? "Policy present" : "No policy", state: vulnBad ? "bad" : F.security ? "ok" : "warn", word: vulnBad ? "Known vulnerabilities" : F.security ? "Disclosure route" : "No disclosure route", sub: (F.workflows && F.workflows.length ? `CI: ${F.workflows.length} workflow${F.workflows.length===1?"":"s"}` : "No CI found") + (vuln && !vulnBad && vuln.score >= 0 ? " · no known vulns" : "") });
-  const docs = [F.readme, F.contributing, F.codeOfConduct, F.docsDir].filter(Boolean).length;
-  t.push({ label:"Documentation", value: `${docs} of 4 basics`, state: docs >= 3 ? "ok" : docs >= 1 ? "warn" : "bad", word: docs >= 3 ? "Present" : docs >= 1 ? "Partial" : "Missing", sub: ["README","CONTRIBUTING","Code of conduct","docs/"].filter((_,i) => ![F.readme, F.contributing, F.codeOfConduct, F.docsDir][i]).map(x => "no " + x).join(", ") || "README, CONTRIBUTING, conduct, docs/" });
+  // Documentation only: a README, plus a documentation folder or a project website. Community files are not counted here.
+  const site = S.meta && S.meta.homepage; const extra = F.docsDir ? F.docsDir + "/" : site ? "project website" : null;
+  t.push({ label:"Documentation", value: [F.readme ? "README" : null, extra].filter(Boolean).join(" and ") || "None found", state: F.readme && extra ? "ok" : (F.readme || extra) ? "warn" : "bad", word: F.readme && extra ? "Present" : (F.readme || extra) ? "Partial" : "Missing", sub: F.readme && extra ? "" : !F.readme && !extra ? "no README, no documentation folder or website" : !F.readme ? "no README" : "no documentation folder or website found" });
   if(sc) t.push({ label:"OpenSSF Scorecard", value: sc.score != null ? sc.score.toFixed(1) + " / 10" : "—", state: sc.score == null ? "none" : sc.score >= 7 ? "ok" : sc.score >= 4 ? "warn" : "bad", word: sc.score == null ? "—" : sc.score >= 7 ? "Good" : sc.score >= 4 ? "Mixed" : "Low", sub: Object.entries(sc.checks).filter(([k,v]) => v.score != null && v.score >= 0 && v.score < 4).map(([k]) => k).slice(0,3).join(", ") || "no low checks" });
   else t.push({ label:"OpenSSF Scorecard", value:"No result", state:"none", word:"Not scored", sub:"Only github.com and gitlab.com projects are scored" });
   return t;
@@ -1722,7 +1723,7 @@ function viewSources(){
       <tr><td>Activity</td><td>Change in the last 180 days</td><td>180 to 365 days</td><td>Over a year, or archived</td><td>Whether support is adequate for the proposed use</td></tr>
       <tr><td>Maintainers</td><td>Top contributor up to 50% of commits</td><td>50% to 80%</td><td>Over 80%</td><td>Who actually maintains or supports the project</td></tr>
       <tr><td>Security</td><td>Security policy present</td><td>No policy (a follow-up question)</td><td>Known vulnerabilities</td><td>Whether the software is secure; only that a policy exists</td></tr>
-      <tr><td>Documentation</td><td>3 or 4 of README, contribution guide, code of conduct, docs folder</td><td>1 or 2</td><td>None</td><td>Whether the documentation is useful or complete</td></tr>
+      <tr><td>Documentation</td><td>README and a documentation folder or project website</td><td>One of these</td><td>Neither</td><td>Whether the documentation is useful or complete</td></tr>
       <tr><td>OpenSSF Scorecard</td><td>7 or more out of 10</td><td>4 to 6.9</td><td>Below 4</td><td>It summarises automated checks of development practices; it is not a security audit</td></tr>
     </table></div><p class="small muted">Thresholds chosen for this prototype. Grey means no information. Where contributor counts are unavailable, maintainers are judged on authors active in the last 90 days: three or more is green, one or two amber.</p><p class="small"><b>A green overall result does not resolve a specific licensing, safety or suitability concern.</b> Those are for the reviewer.</p></div></details>
     <details class="src"><summary>The traffic lights</summary><div class="stack small" style="padding-top:8px">
