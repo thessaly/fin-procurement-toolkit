@@ -1249,7 +1249,7 @@ function upstreamIssueText(c, gaps){
   const S = c.signals; const inst = (c.form.contact || "").split(",").slice(-1)[0].trim() || "our institution";
   const title = gaps.length === 1 ? `Request from an institutional reviewer: ${gaps[0].title.toLowerCase()}` : `Request from an institutional reviewer: ${gaps.length} items that would ease procurement`;
   const L = [];
-  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall; the" : "The"} items listed at the end are what the procurement review could not find and would need before an institution can contract with the project.`, "");
+  L.push(`Hello,`, "", `${inst} is assessing ${c.form.candidate || S.repo} for institutional use, with the aim of paying for support rather than relying on volunteer time. ${tilesLight(glanceTiles(S)).state === "ok" ? "The review found the project in good shape overall. The" : "The"} items listed at the end are information the review could not find in the repository. Not every item matters for every request, and some may already be covered somewhere we did not look.`, "");
   L.push(`None of this is a judgment on the project's quality; it is what institutional procurement looks for. If any item is already covered somewhere we did not find, a pointer would be enough.`, "", `The sources we used to decide what information to look for are described at ${location.href.split("#")[0]}#about`, "", `This request comes from a pilot of the Fostering Innovation Network (FIN), which is testing how research institutions can procure and sustain open source software and hardware. Happy to share the assessment record on request.`, "", `Thank you for the work on ${c.form.candidate || S.repo}.`, "", `Items that would help:`, "");
   gaps.forEach((g, i) => { L.push(`${i+1}. ${g.title}`, `   Why it matters: ${g.why}`, `   What would help: ${g.ask}`, ""); });
   return { title, body: L.join("\n") };
@@ -1672,38 +1672,54 @@ function viewReport(c){
 // ---------- About / Sources ----------
 function viewAbout(){
   return `
-  <section class="stack" style="max-width:68ch"><h1>About</h1>
-    <p class="lead" style="font-size:20px;line-height:1.45">Free software costs nothing to use, but someone has to maintain it. This toolkit helps researchers ask their institution to pay for that, and helps staff decide.</p>
-    <p class="muted">For example: hosting a service, commissioning improvements, funding a project you rely on, or buying equipment built from open designs.</p>
-    <p class="small muted">Prototype: nothing is submitted or stored. Download the record to keep it.</p>
+  <section class="stack" style="max-width:70ch"><h1>About</h1>
+    <p class="lead" style="font-size:20px;line-height:1.45">The FIN Open Source Procurement Toolkit helps researchers request institutional support for open-source software and hardware, and helps institutional staff assess those requests.</p>
+    <p>It brings the research need, the proposed expenditure and available project information together in one record. The aim is to make requests easier to prepare and review, with checks proportionate to the intended use.</p>
+    <div class="banner"><b>This is a prototype.</b> Completing a request does not send it to anyone: download the record and share it yourself. Nothing is stored, so refreshing or closing the page loses your work.</div>
   </section>
-  <section class="card stack"><h3>How it works</h3><ul style="margin:0;padding-left:18px"><li><b>Researchers</b> describe the request in seven steps. The toolkit reads the project's repository and fills in two of them.</li><li><b>Staff</b> review it section by section, refer questions to specialists by email, and record a decision.</li><li><b>Developers</b> can receive a note on what institutions need before they can fund the project.</li></ul></section>
-  <section class="card stack"><h3>How the toolkit decides</h3><p class="small muted">The toolkit suggests; people decide. Every rule it applies is listed here.</p>
+  <section class="card stack" style="max-width:70ch"><h3>Who is building it, and why</h3>
+    <p>The toolkit is developed by the Open Research Community Accelerator (ORCA) for the Fostering Innovation Network (FIN) pilot on open source procurement. The pilot tests the idea that current procurement practices at universities and research institutions make it harder to adopt and support open-source software and hardware.</p>
+    <p>It is anchored at Carnegie Mellon University, with CERN Open Science and other partner institutions testing the approach. Shorter delays, clearer decisions and less administrative work are outcomes the pilot will evaluate, not established results.</p>
+    <p class="small">Questions or feedback: <a href="mailto:julieta@orcaopen.org">julieta@orcaopen.org</a> · <a href="https://fin.orcaopen.org" target="_blank" rel="noopener">fin.orcaopen.org</a></p>
+  </section>
+  <section class="card stack"><h3>What you leave with</h3>
+    <div class="tablewrap"><table><tr><th>Who</th><th>What they get</th></tr>
+      <tr><td><b>Researcher</b></td><td>A documented request with project information, and a report to adapt for a funding proposal.</td></tr>
+      <tr><td><b>Institutional reviewer</b></td><td>A record of the assessment: specialist questions, the decision, who is responsible, and any conditions.</td></tr>
+      <tr><td><b>Project maintainers</b></td><td>Optional feedback on information relevant to one institutional request.</td></tr>
+    </table></div>
+  </section>
+  <section class="card stack" style="max-width:70ch"><h3>Where the criteria come from</h3>
+    <p>The questions adapt criteria from existing frameworks: HEOSAT, CHAOSS, OpenSSF, OSOR, IDB, HECVAT, OpenChain, OSBA and open hardware sources. The <a href="#sources">Sources page</a> describes each one, and the <a href="${CROSSWALK_URL}" target="_blank" rel="noopener">question crosswalk</a> maps every question to the criteria behind it.</p>
+    <p><b>Not taken from any framework:</b> the thresholds that turn repository data into traffic lights (such as 180 days of activity or contributor percentages) and the rules that suggest an extended review. Both were chosen for this prototype and will be tested and revised during the pilot.</p>
+  </section>
+  <section class="card stack"><h3>How review suggestions are generated</h3><p class="small muted">The toolkit makes suggestions; people make decisions. Every rule it applies is listed here.</p>
     <details class="src"><summary>Which review is suggested</summary><div class="stack small" style="padding-top:8px">
       <p><b>Extended review</b> if any one of these is true. Otherwise a <b>lighter review</b>.</p>
       <p>From the request:</p><ul style="margin:0;padding-left:18px"><li>Data is not public</li><li>Institution-wide or externally hosted systems, or external hosting requested</li><li>High impact of failure</li><li>Clinical or safety-critical use</li><li>Physical hardware</li></ul>
       <p>From the project's repository:</p><ul style="margin:0;padding-left:18px"><li>No license, or one that is not recognised or not on the OSI list</li><li>Repository archived, or no activity for over a year</li><li>No security policy file</li><li>Known vulnerabilities (OpenSSF Scorecard "Vulnerabilities" below 7)</li><li>One person wrote more than 80% of a project with fewer than ten contributors</li></ul>
       <p><b>Scope needs clarifying first</b> when development or modification work is requested.</p>
-      <p>Not knowing whether the use is clinical adds a follow-up, not an extended review.</p></div></details>
+      <p>Not knowing whether the use is clinical adds a follow-up, not an extended review.</p><p><b>Rationale:</b> each trigger points to a question a specialist usually has to answer, such as data protection, information security, safety or licensing. The rules are deliberately cautious for this prototype. Some, such as treating every hardware request or every missing security policy as an extended review, may be better handled as a targeted question; they are under review.</p></div></details>
     <details class="src"><summary>Which staff review areas apply</summary><div class="stack small" style="padding-top:8px">
       <p>Always: ${AREAS.filter(a => !a.when && !RETIRED_AREAS.has(a.id)).map(a => h(a.name)).join(", ")}.</p>
       <ul style="margin:0;padding-left:18px">${AREAS.filter(a => a.when && !RETIRED_AREAS.has(a.id)).map(a => `<li><b>${h(a.name)}</b>: ${h((a.why||"").replace(/^Applies because /,"").replace(/\.$/,""))}</li>`).join("")}</ul></div></details>
-    <details class="src"><summary>The six project checks</summary><div class="tablewrap" style="padding-top:8px"><table>
-      <tr><th>Check</th><th>Green</th><th>Amber</th><th>Red</th></tr>
-      <tr><td>License</td><td>OSI-approved or open hardware</td><td>Other or not recognised</td><td>None found</td></tr>
-      <tr><td>Activity</td><td>Change in the last 180 days</td><td>180 to 365 days</td><td>Over a year, or archived</td></tr>
-      <tr><td>Maintainers</td><td>Top contributor up to 50% of commits</td><td>50% to 80%</td><td>Over 80%</td></tr>
-      <tr><td>Security</td><td>Security policy present</td><td>No policy</td><td>Known vulnerabilities</td></tr>
-      <tr><td>Documentation</td><td>3 or 4 of README, contribution guide, code of conduct, docs folder</td><td>1 or 2</td><td>None</td></tr>
-      <tr><td>OpenSSF Scorecard</td><td>7 or more out of 10</td><td>4 to 6.9</td><td>Below 4</td></tr>
-    </table><p class="small muted" style="padding-top:6px">Grey means no information. Where contributor counts are unavailable, maintainers are judged on authors active in the last 90 days: three or more is green, one or two amber.</p></div></details>
+    <details class="src"><summary>The six project checks</summary><div class="stack" style="padding-top:8px"><div class="tablewrap"><table>
+      <tr><th>Check</th><th>Green</th><th>Amber</th><th>Red</th><th>What it does not tell you</th></tr>
+      <tr><td>License</td><td>OSI-approved or open hardware</td><td>Other or not recognised</td><td>None found</td><td>Whether the terms fit the intended use</td></tr>
+      <tr><td>Activity</td><td>Change in the last 180 days</td><td>180 to 365 days</td><td>Over a year, or archived</td><td>Whether support is adequate for the proposed use</td></tr>
+      <tr><td>Maintainers</td><td>Top contributor up to 50% of commits</td><td>50% to 80%</td><td>Over 80%</td><td>Who actually maintains or supports the project</td></tr>
+      <tr><td>Security</td><td>Security policy present</td><td>No policy</td><td>Known vulnerabilities</td><td>Whether the software is secure; only that a policy exists</td></tr>
+      <tr><td>Documentation</td><td>3 or 4 of README, contribution guide, code of conduct, docs folder</td><td>1 or 2</td><td>None</td><td>Whether the documentation is useful or complete</td></tr>
+      <tr><td>OpenSSF Scorecard</td><td>7 or more out of 10</td><td>4 to 6.9</td><td>Below 4</td><td>It summarises automated checks of development practices; it is not a security audit</td></tr>
+    </table></div><p class="small muted">Thresholds chosen for this prototype. Grey means no information. Where contributor counts are unavailable, maintainers are judged on authors active in the last 90 days: three or more is green, one or two amber.</p><p class="small"><b>A green overall result does not resolve a specific licensing, safety or suitability concern.</b> Those are for the reviewer.</p></div></details>
     <details class="src"><summary>The traffic lights</summary><div class="stack small" style="padding-top:8px">
       <ul style="margin:0;padding-left:18px"><li><b>Positive</b> (green): every rated signal is positive</li><li><b>Mostly positive</b> (green): at least three quarters are positive</li><li><b>Mostly gaps</b> (red): more than half are missing or negative</li><li><b>Mixed</b> (amber): everything in between</li><li>Grey: no repository signal, or not a repository question</li></ul>
       <p>The overall light counts the six checks above. Each staff review area counts the repository signals that belong to it.</p></div></details>
     <details class="src"><summary>The evidence labels</summary><div class="stack small" style="padding-top:8px">
       <ul style="margin:0;padding-left:18px"><li><b>Information retrieved</b>: signals were found and none is negative or uncertain. Not verified.</li><li><b>Needs review</b>: a signal is negative or uncertain, a call failed, or the data is an example.</li><li><b>No information available</b>: nothing was found. Not proof of absence.</li><li><b>Not a repository question</b>: the area depends on the request and the institution.</li></ul></div></details>
-    <details class="src"><summary>What is flagged to the developer team</summary><div class="stack small" style="padding-top:8px">
-      <p>The drafted note lists whichever of these the repository lacks:</p>
+    <details class="src"><summary>Feedback to the developers</summary><div class="stack small" style="padding-top:8px">
+      <p>Optional, specific to one request, and open to correction. The note lists information the toolkit could not find in the repository. Not every item matters for every request, and the project may already cover some of it elsewhere. The requester chooses which items to send and can edit the text. Some gaps are things institutional support could help a project address.</p>
+      <p>Items the note can include:</p>
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
       <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data, which includes clinical use of software when declared; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
