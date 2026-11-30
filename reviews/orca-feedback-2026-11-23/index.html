@@ -1148,7 +1148,7 @@ function mockSignals(){
 // ---------- Two further examples: both projects are invented, so no figures are attributed to a real project ----------
 const EXAMPLES = {
   jupyterhub:{ title:"a managed JupyterHub service", note:"Fictional provider, budget and repository snapshot.", live:true },
-  hardware:{ title:"lab equipment built from open designs", note:"Everything here is invented.", live:false },
+  hardware:{ title:"OpenFlexure microscopes for a teaching lab", note:"The supplier, budget and answers are fictional. Project information is read live from the OpenFlexure repository on GitLab.", live:true },
   funding:{ title:"funding a project the group already uses for free", note:"Everything here is invented.", live:false }
 };
 function fictionalSignals(o){
@@ -1164,22 +1164,19 @@ function exampleCase(kind){
   const c = newCase("", ""); c.example = true; c.exampleKind = kind;
   if(kind === "hardware"){
     Object.assign(c.form, {
-      objective:"Six syringe pumps for the microfluidics teaching lab.",
-      rationale:"24 students a week. Commercial pumps cost several times more and cannot be repaired in-house.",
-      candidate:"OpenDose syringe pump (invented project)", type:"hardware", version:"Design revision 2.1", repoUrl:"",
+      objective:"Six OpenFlexure microscopes for the biology teaching lab.",
+      rationale:"24 students a week. Commercial digital microscopes cost several times more and cannot be repaired in-house.",
+      candidate:"OpenFlexure Microscope", type:"hardware", version:"", repoUrl:"https://gitlab.com/openflexure/openflexure-microscope",
       use:"",
       support:["equipment","maintenance"], data:"public", systems:"local", impact:"moderate", clinical:"no",
-      deliverable:"Six assembled, calibrated pumps and one year of repair support.",
-      provider:"Example Open Instruments (invented supplier)",
+      deliverable:"Six assembled, calibrated microscopes and one year of repair support.",
+      provider:"Example Open Instruments (fictional supplier)",
       budget:"EUR 5,400, one year",
-      localTested:"yes", testNotes:"We built one unit last term.",
+      localTested:"yes", testNotes:"We built one microscope last term.",
       contact:"Teaching lab manager, Chemistry"
     });
-    c.signals = fictionalSignals({ repo:"opendose-pump", description:"Open design for a programmable laboratory syringe pump", language:"C++", ageDays:1500, pushedDays:140, stars:310, forks:74, commits90d:4, releases:5, tag:"v2.1", releaseDays:200, releasesLastYear:1,
-      license:{ spdx:"CERN-OHL-S-2.0", name:"CERN Open Hardware Licence Version 2 - Strongly Reciprocal", url:null, osi:false, hardware:true },
-      files:{ contributing:"CONTRIBUTING.md", changelog:"CHANGELOG.md", docsDir:"docs", manifests:["platformio.ini"], hardware:["hardware/","firmware/","bom.csv","enclosure.step","controller.kicad_pcb"] },
-      people:{ contributorsCount:6, contributorsCapped:false, contributorsPages:1, topShare:0.62, top3Share:0.91, recentAuthors:2 },
-      issues:{ open:23, closed180d:5, opened180d:9, merged180d:3 } });
+    c.signals = null; c.evidence = {}; c.form.drafts = {}; c.ui.ev = {};
+    return c;
   } else {
     Object.assign(c.form, {
       objective:"Keep the statistics library our group relies on maintained.",
@@ -1324,7 +1321,7 @@ if(location.hash === "#dependencies" && window.opener){ try { window.opener.post
 
 // ---------- Home: one input ----------
 function viewHome(){
-  const EXS = [["jupyterhub","Managed JupyterHub hosting"],["hardware","Open-hardware equipment"],["funding","Funding a project you use"]];
+  const EXS = [["jupyterhub","Managed JupyterHub hosting"],["hardware","OpenFlexure microscopes"],["funding","Funding a project you use"]];
   return `<section class="hero">
     <h1>Request institutional support for open source</h1>
     <p class="lead">Ask your institution to fund, buy or support open-source software or hardware.</p>
@@ -1421,7 +1418,7 @@ function viewForm(c){
     ${stageStrip([1])}
     ${guide(c)}
     ${autoSummary(c)}
-    ${S && S.ok === false ? `<div class="banner warn"><b>Could not read the repository.</b> ${h((S.errors||[]).join(" "))} Answer the questions by hand, or fix the link in question 3.</div>` : ""}
+    ${S && S.ok === false ? `<div class="banner warn"><b>Could not read the repository.</b> ${h((S.errors||[]).join(" "))} Answer the questions by hand, or check the link in step 1 and try again.</div>` : ""}
     ${f.repoUrl && HOSTED ? `<div class="banner info">This hosted copy cannot reach repository APIs, so nothing is drafted here. Open the toolkit from your own site to have licensing, maintenance and resources pre-filled.</div>` : ""}
 
     ${card(TEN[9], `<label class="field"><input type="text" data-f="contact" aria-label="${h(TEN[9].label)}" value="${h(f.contact)}" placeholder="Name or role, and unit"></label>`)}
@@ -1775,10 +1772,10 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act; const c = CASE;
   if(act === "scroll-examples"){ e.preventDefault(); const x = document.getElementById("examples"); if(x) x.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
-  if(act === "example-review"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); CASE.ui.rstep=0; location.hash="#review"; route(); return; }
+  if(act === "example-review"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); CASE.ui.rstep=0; location.hash="#review"; route(); if(!CASE.signals && CASE.form.repoUrl && !HOSTED) runFetch(); return; }
   if(act === "review-current"){ e.preventDefault(); CASE.ui.rstep=0; location.hash="#review"; route(); return; }
   if(act === "export-grant"){ e.preventDefault(); return download(`${slug(caseTitle(CASE))}-grant-report.md`, grantReport(CASE), "text/markdown"); }
-  if(act === "example-request"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); location.hash="#form"; route(); return; }
+  if(act === "example-request"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); location.hash="#form"; route(); if(!CASE.signals && CASE.form.repoUrl && !HOSTED) runFetch(); return; }
   if(act === "open-request"){ e.preventDefault(); const fi = $("#importFile"); if(fi) fi.click(); return; }
   if(act === "new-request"){ e.preventDefault(); if(!CASE || CASE.example) CASE=newCase(); location.hash="#form"; route(); return; }
   if(act === "role-researcher" || act === "role-reviewer"){ e.preventDefault(); if(!CASE || CASE.example) CASE = mockCase(); location.hash = act === "role-researcher" ? "#form" : "#review"; return; }
@@ -1865,7 +1862,7 @@ async function runFetch(){
   let S; try { S = await fetchRepositoryEvidence(ref, token); } catch(err){ S = { ok:false, errors:[err.message||String(err)] }; }
   if(S.ok){
     if(S.dependencies && c.signals && c.signals.url===S.url && c.signals.dependencies){S.dependencies.review=c.signals.dependencies.review||{};S.dependencies.context=c.signals.dependencies.context||"";}
-    c.signals = S; c.evidence = deriveEvidence(S); c.example = false;
+    c.signals = S; c.evidence = deriveEvidence(S); if(!c.exampleKind) c.example = false;
     const d = draftAnswers(S); c.form.drafts = c.form.drafts || {};
     ["licensing","maintenance","resources"].forEach(k => { const cur = (c.form[k]||"").trim(); if(!cur || cur === c.form.drafts[k]) c.form[k] = d[k]; c.form.drafts[k] = d[k]; });
     if(!c.form.candidate || c.form.candidate === ref.repo) c.form.candidate = ref.repo;
