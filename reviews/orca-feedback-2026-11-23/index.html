@@ -1336,7 +1336,7 @@ function viewHome(){
     <div class="choice">
       <p class="roletags"><span>Procurement</span><span>Legal</span><span>Security</span><span>Research support staff</span></p>
       <h2>I want to review a request</h2>
-      <p>${CASE && !CASE.example ? `<a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a>` : `<a class="btn primary" href="#examples" data-act="scroll-examples">Review an example</a>`}</p>
+      <p>${CASE && !CASE.example ? `<a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a>` : `<a class="btn primary" href="#home" data-act="example-review" data-ex="jupyterhub">Review an example request</a>`}</p>
     </div>
   </section>
   <section class="stack" id="examples">
