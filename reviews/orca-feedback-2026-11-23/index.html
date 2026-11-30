@@ -1020,7 +1020,7 @@ const AREAS = [
     check:"Confirm the recipient or fiscal host, amount and period, the project’s value to the institution, and whether funding is unrestricted or for a stated purpose. Agree proportionate reporting and identify the appropriate institutional funding route. Do not assume a software licence, service-level agreement or commissioned deliverable is being purchased.", specialist:() => "finance / research support" },
   { id:"provider", stage:3, why:"Applies because paid work by a provider was requested.", name:"Provider and contract", when:(x,f) => (f.support||[]).some(k => ["maintenance","hosting","development","training"].includes(k)), from:[5], xw:["Q26","Q41","Q52","Q54","Q55","Q56","Q61"],
     check:"There is a signable counterparty with source-level capability, the scope of support and system access is defined, and contract terms (indemnity, liability, IP, warranty) do not block the case.", specialist:() => "contracts / legal" },
-  { id:"hardware", why:"Applies because physical hardware or clinical use is involved.", name:"Hardware fabrication, acceptance and safety", when:(x,f) => x.hardwareWork || x.clinical || x.clinicalUnknown && x.hardwareWork, from:[3,4,5,6], xw:["Q57","Q58","Q59","Q60"],
+  { id:"hardware", why:"Applies because the request involves physical hardware.", name:"Hardware fabrication, acceptance and safety", when:(x,f) => x.hardwareWork, from:[3,4,5,6], xw:["Q57","Q58","Q59","Q60"],
     check:"The device can be specified, fabricated and accepted; physical safety and any clinical authorisation have a named reviewer; institutional mechanisms and the TTO allow the procurement.",
     specialist:(x) => x.clinical ? "specialist safety / clinical review" : x.clinicalUnknown ? "safety review (clinical relevance to confirm)" : null },
   { id:"cost", why:"Applies because spending was requested or the impact of failure is high.", name:"Cost and institutional capacity", when:(x,f) => (f.support||[]).some(k => k !== "none") || x.materialDependency, from:[5,9], xw:["Q48","Q49"],
@@ -1035,7 +1035,7 @@ const REVIEW_GROUPS = [
   { id:"need",       name:"Need and cost",               areas:["need","cost"],                      to:"other",    facts:["rationale","support","deliverable","budget","used"] },
   { id:"legal",      name:"License and contract",        areas:["licensing","provider","funding"],   to:"legal",    facts:["project","support","deliverable","provider","budget"] },
   { id:"security",   name:"Security and data",           areas:["security","privacy"],               to:"security", facts:["data","systems","impact","clinical"] },
-  { id:"continuity", name:"Maintenance and continuity",  areas:["continuity"],                       to:"other",    facts:["used","support","provider"] }
+  { id:"continuity", name:"Maintenance and continuity",  areas:["continuity","hardware"],            to:"other",    facts:["used","support","provider"] }
 ];
 const SPECIALISTS = { legal:"the legal team", security:"information security", privacy:"data protection", other:"a specialist" };
 function activeGroups(c){ const act = activeAreas(c); return REVIEW_GROUPS.map(g => Object.assign({}, g, { list: act.filter(a => g.areas.includes(a.id)) })).filter(g => g.list.length); }
@@ -1059,7 +1059,7 @@ function referMailto(c, gid){
 function openRefer(c, gid){ const u = referMailto(c, gid); if(u) window.location.href = u; }
 
 // Not reviewed in this version (removed with the accessibility and safety section).
-const RETIRED_AREAS = new Set(["accessibility","hardware"]);
+const RETIRED_AREAS = new Set(["accessibility"]);
 function activeAreas(c){ const x = formToContext(c.form); return AREAS.filter(a => !RETIRED_AREAS.has(a.id) && (a.always || (a.when && a.when(x, c.form)))); }
 function inactiveAreas(c){ const act = new Set(activeAreas(c).map(a => a.id)); return AREAS.filter(a => !RETIRED_AREAS.has(a.id) && !act.has(a.id)); }
 function areaSpecialist(a, c){ return a.specialist ? a.specialist(formToContext(c.form), c.signals) : null; }
@@ -1532,7 +1532,7 @@ function renderUpstream(c, inForm){
 }
 function researcherText(c, n){ const t = TEN[n===4?1:n-1]; return tenAnswer(c, t); }
 // Areas the reviewer judges from the requester's answers; a repository light would be misleading here.
-const JUDGED_AREAS = new Set(["need","cost"]);
+const JUDGED_AREAS = new Set(["need","cost","hardware"]);
 const FACT_LABELS = { contact:"Submitted by", project:"Project", support:"Type of support", deliverable:"What the institution would fund", provider:"Provider or recipient", budget:"Budget and period", rationale:"How it will be used, and why", used:"Used before", data:"Data", systems:"Systems", impact:"Impact of failure", clinical:"Clinical or safety-critical" };
 function factValue(c, k){
   const f = c.form, lab = (opts, v) => (opts.find(o => o[0] === v) || [v, v])[1];
@@ -1555,8 +1555,9 @@ function renderGroup(c, g){
       ${a.id === "continuity" && c.signals && c.signals.ok ? dependencyCallout(c.signals) : ""}
       ${ev.length ? `<details class="small" data-evkey="${a.id}" ${c.ui.ev[a.id] ? "open" : ""}><summary>Learn more</summary><div class="ev" style="margin-top:6px">${ev.map(it => `<div class="evi"><span class="dot ${it.ok===true?"ok":it.ok===false?"bad":it.ok==="mixed"?"mixed":""}"></span><span class="evl">${h(it.label)}</span><span class="evv">${it.link ? `<a href="${h(it.link)}" target="_blank" rel="noopener">${h(it.value)}</a>` : h(it.value)}</span></div>`).join("")}</div></details>` : ""}
     </div>`; }).join("");
+  const facts = (g.facts || []).concat(g.list.some(a => a.id === "hardware") ? ["project","clinical"] : []);
   return `<section class="card qcard area ${v}" data-group="${g.id}"><h2 class="qh" tabindex="-1">${h(g.name)}</h2>
-    <div class="reqbox"><p class="boxlabel">What the requester said</p>${requesterFacts(c, g.facts || [])}</div>
+    <div class="reqbox"><p class="boxlabel">What the requester said</p>${requesterFacts(c, facts)}</div>
     <p class="boxlabel">What to check</p>
     ${items}
     <p class="boxlabel">Your decision</p>
@@ -1691,7 +1692,7 @@ function viewAbout(){
       <p>The drafted note lists whichever of these the repository lacks:</p>
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
-      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data; maintenance and continuity). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
+      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
   </section>
   <section class="card stack"><h3>Limits of this prototype</h3><ul class="small muted" style="margin:0;padding-left:18px"><li>It does not submit requests, grant permission or place orders.</li><li>Nothing is stored. Download the record, or save the request file to pass it on.</li><li>Project information read from a repository is a dated signal about one repository. It supports a review and does not replace one.</li><li>Contract language and checklists are not part of this version.</li></ul><p class="small muted">What is read from repositories, and from which services, is listed under <a href="#sources">Sources</a>.</p></section>`;
 }
