@@ -279,6 +279,10 @@ textarea{min-height:96px}
 .startpanel .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
 @media (max-width:560px){ .startpanel .start{flex-wrap:wrap} }
 .roles{gap:14px}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.excard{display:grid;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px} .excard b{font-size:17px}
+.howto.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#examples{scroll-margin-top:80px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-block:8px 4px}
 .choice{display:grid;gap:10px;align-content:start;border:1.5px solid var(--line);background:var(--surface);border-radius:22px;padding:26px 28px}
 .roletags{display:flex;flex-wrap:wrap;gap:6px;margin:0} .roletags span{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent-soft-ink)}
@@ -1317,7 +1321,7 @@ if(location.hash === "#dependencies" && window.opener){ try { window.opener.post
 
 // ---------- Home: one input ----------
 function viewHome(){
-  const ex = (act) => `<a class="btn small" href="#home" data-act="${act}" data-ex="jupyterhub">Managed JupyterHub service</a><a class="btn small" href="#home" data-act="${act}" data-ex="hardware">Open-hardware equipment</a><a class="btn small" href="#home" data-act="${act}" data-ex="funding">Funding a project you use</a>`;
+  const EXS = [["jupyterhub","Managed JupyterHub hosting"],["hardware","Open-hardware equipment"],["funding","Funding a project you use"]];
   return `<section class="hero">
     <h1>Request institutional support for open source</h1>
     <p class="lead">Ask your institution to fund, buy or support open-source software or hardware.</p>
@@ -1327,22 +1331,24 @@ function viewHome(){
       <p class="roletags"><span>Researcher</span><span>Software or hardware user</span></p>
       <h2>I want to request support</h2>
       <p><a class="btn go" href="#home" data-act="new-request">${CASE && !CASE.example ? "Continue my request" : "Start a request"}</a></p>
-      <p class="small">Or start from an example:</p><p class="row">${ex("example-request")}</p>
+      <p class="small">Download your work before refreshing or closing the page. The toolkit doesn’t submit your request.</p>
     </div>
     <div class="choice">
       <p class="roletags"><span>Procurement</span><span>Legal</span><span>Security</span><span>Research support staff</span></p>
       <h2>I want to review a request</h2>
-      ${CASE && !CASE.example ? `<p><a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a></p><p class="small muted">Or review an example:</p>` : `<p class="small muted">Review an example request:</p>`}
-      <p class="row">${ex("example-review")}</p>
+      <p>${CASE && !CASE.example ? `<a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a>` : `<a class="btn primary" href="#examples" data-act="scroll-examples">Review an example</a>`}</p>
     </div>
+  </section>
+  <section class="stack" id="examples">
+    <h2>Try an example</h2>
+    <div class="exgrid">${EXS.map(([k,n]) => `<div class="excard"><b>${h(n)}</b><div class="row"><a class="btn small" href="#home" data-act="example-request" data-ex="${k}">As a requester</a><a class="btn small" href="#home" data-act="example-review" data-ex="${k}">As a reviewer</a></div></div>`).join("")}</div>
   </section>
   <section class="stack">
     <h2>How it works</h2>
-    <div class="howto">
-      <div class="step"><span class="n">1</span><b>Request support for open source</b><p class="small muted">Ask for maintenance, training, funding or services for open-source software or hardware. A repository link fills in much of the project information automatically.</p></div>
-      <div class="step"><span class="n">2</span><b>Make institutional review easier</b><p class="small muted">Staff receive clear, structured information and can request a review from legal, IT or other specialists where needed.</p></div>
-      <div class="step"><span class="n">3</span><b>Record and share the decision</b><p class="small muted">Document the decision, responsibilities and any conditions. Download a copy for institutional records or to attach to a grant proposal.</p></div>
-      <div class="step"><span class="n">4</span><b>Help sustain the project</b><p class="small muted">Share the evaluation with project developers to help them make improvements and identify opportunities for ongoing institutional support and funding.</p></div>
+    <div class="howto three">
+      <div class="step"><span class="n">1</span><b>A report for a grant proposal</b><p class="small muted">The requester downloads a summary of the request to adapt for a funding proposal.</p></div>
+      <div class="step"><span class="n">2</span><b>A review record for the institution</b><p class="small muted">Staff download the decision, who is responsible and any conditions.</p></div>
+      <div class="step"><span class="n">3</span><b>Feedback for the maintainers</b><p class="small muted">Optional notes the developers can use to improve the project or discuss ongoing support.</p></div>
     </div>
   </section>`;
 }
@@ -1773,6 +1779,7 @@ document.addEventListener("click", async (e) => {
   const rgs = e.target.closest("[data-rgostep]"); if(rgs && CASE){ moveReviewStep(CASE, Number(rgs.dataset.rgostep)); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act; const c = CASE;
+  if(act === "scroll-examples"){ e.preventDefault(); const x = document.getElementById("examples"); if(x) x.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   if(act === "example-review"){ e.preventDefault(); CASE=mockCase(b.dataset.ex); CASE.ui.rstep=0; location.hash="#review"; route(); return; }
   if(act === "review-current"){ e.preventDefault(); CASE.ui.rstep=0; location.hash="#review"; route(); return; }
   if(act === "export-grant"){ e.preventDefault(); return download(`${slug(caseTitle(CASE))}-grant-report.md`, grantReport(CASE), "text/markdown"); }
