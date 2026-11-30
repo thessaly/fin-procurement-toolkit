@@ -349,6 +349,9 @@ textarea{min-height:96px}
 .side-dl{grid-template-columns:minmax(90px,110px) 1fr;font-size:13.5px}
 @media (max-width:1100px){ .withside{grid-template-columns:1fr} .withside .side{position:static} }
 .linkcall{grid-column:1/-1;background:var(--accent-soft);color:var(--accent-soft-ink);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;font-size:15px}
+.aboutpage{max-width:70ch;display:grid;gap:14px} .aboutpage h1{margin-bottom:4px} .aboutpage h2{font-size:24px;margin:22px 0 0} .aboutpage p{margin:0;line-height:1.6} .aboutpage .lead{font-size:20px;line-height:1.5}
+.aboutsteps{margin:0;padding-left:22px;display:grid;gap:12px} .aboutsteps li::marker{font-weight:700;color:var(--accent)} .aboutsteps p{color:var(--muted);margin-top:2px}
+.trybox{margin-top:18px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;display:grid;gap:12px}
 .autobox.slim{display:block;padding:10px 16px;font-size:14.5px;font-weight:500}
 .autobox.empty{background:var(--surface);border:1.5px dashed var(--line-strong);color:var(--fg)}
 .qcard{padding:30px 32px;gap:14px;border-radius:20px;border-color:transparent;box-shadow:0 1px 2px rgba(15,27,45,.05),0 18px 40px -24px rgba(15,27,45,.28)}
@@ -1676,28 +1679,36 @@ function viewReport(c){
 // ---------- About / Sources ----------
 function viewAbout(){
   return `
-  <section class="stack" style="max-width:70ch"><h1>About</h1>
-    <p class="lead" style="font-size:20px;line-height:1.45">The FIN Open Source Procurement Toolkit helps researchers request institutional support for open-source software and hardware, and helps institutional staff assess those requests.</p>
-    <p>It brings the research need, the proposed expenditure and available project information together in one record. The aim is to make requests easier to prepare and review, with checks proportionate to the intended use.</p>
-    <div class="banner"><b>This is a prototype.</b> Completing a request does not send it to anyone: download the record and share it yourself. Nothing is stored, so refreshing or closing the page loses your work.</div>
-  </section>
-  <section class="card stack" style="max-width:70ch"><h3>Who is building it, and why</h3>
-    <p>The toolkit is developed by the Open Research Community Accelerator (ORCA) for the Fostering Innovation Network (FIN) pilot on open source procurement. The pilot tests whether a shared request and review process can make it easier for research institutions to acquire and sustain open-source software and hardware.</p>
-    <p>It is anchored at Carnegie Mellon University, with CERN Open Science and other partner institutions testing the approach. Shorter delays, clearer decisions and less administrative work are outcomes the pilot will evaluate, not established results.</p>
-    <p class="small">Questions or feedback: [contact email] · <a href="https://fin.orcaopen.org" target="_blank" rel="noopener">fin.orcaopen.org</a></p>
-  </section>
-  <section class="card stack"><h3>What you leave with</h3>
-    <div class="tablewrap"><table><tr><th>Who</th><th>What they get</th></tr>
-      <tr><td><b>Researcher</b></td><td>A documented request with project information, and a report to adapt for a funding proposal.</td></tr>
-      <tr><td><b>Institutional reviewer</b></td><td>A record of the assessment: specialist questions, the decision, who is responsible, and any conditions.</td></tr>
-      <tr><td><b>Project maintainers</b></td><td>Optional feedback on information relevant to one institutional request.</td></tr>
-    </table></div>
-  </section>
-  <section class="card stack" style="max-width:70ch"><h3>Where the criteria come from</h3>
-    <p>The questions draw on existing approaches to open-source assessment, security, sustainability and procurement. The <a href="#sources">Sources page</a> and <a href="${CROSSWALK_URL}" target="_blank" rel="noopener">comparison spreadsheet</a> document the references, their coverage and how they informed the questions.</p>
-    <p><b>Not taken from any framework:</b> the thresholds that turn repository data into traffic lights, such as 180 days of activity or contributor percentages. These were chosen for this prototype and will be tested during the pilot.</p>
-  </section>
-  <section class="card stack"><h3>How review suggestions are generated</h3><p class="small muted">The toolkit makes suggestions; people make decisions. Every rule it applies is listed here.</p>
+  <article class="aboutpage">
+    <h1>About the FIN Open Source Procurement Toolkit</h1>
+    <p class="lead">A research team already uses JupyterHub. They need someone to host it, keep it running and train new users. Another team wants to pay a workshop to build an instrument from open designs. Both have found a tool that fits their research. The next question is how their institution can support it.</p>
+    <p>The FIN Open Source Procurement Toolkit helps researchers make that request and gives institutional staff a clear way to review it. It brings together what the team needs, what the institution would pay for, and what staff need to check before making a decision.</p>
+
+    <h2>How it works</h2>
+    <ol class="aboutsteps">
+      <li><b>Request support for open source</b><p>Ask for maintenance, training, funding or services for open-source software or hardware. Add a repository link to fill in much of the available project information automatically, including details about licensing and maintenance.</p></li>
+      <li><b>Review the request</b><p>Staff see the research need, proposed costs and project information in one place. They can flag open questions and ask legal, IT or other specialists to review specific issues.</p></li>
+      <li><b>Record the decision</b><p>Record the outcome, who is responsible and any conditions. Download the decision for your institutional records, or use the request summary to support a grant proposal.</p></li>
+      <li><b>Help sustain the project</b><p>Optionally share feedback from the evaluation with the project’s developers. It can help them see where clearer documentation or support options would make a difference, and give institutions a starting point for funding that work.</p></li>
+    </ol>
+
+    <h2>What gets reviewed depends on how you’ll use it</h2>
+    <p>A tool used by one lab with public data raises different questions from a hosted service that handles sensitive data. The toolkit suggests what to check based on the intended use and the project information available. For example, a missing security policy can prompt a follow-up question, while handling sensitive data can call for a more detailed review.</p>
+    <p>Repository checks give reviewers a starting point. A license file helps them find the terms to read. Recent commits show activity, but staff still need to find out who can provide support if something breaks. The institution makes the decision.</p>
+
+    <h2>What we’re testing</h2>
+    <p>The Open Research Community Accelerator (ORCA) is developing the toolkit through its Fostering Innovation Network (FIN). The pilot is testing whether a shared request and review process helps research institutions make decisions sooner, clarify who needs to be involved and reduce the time researchers and staff spend chasing information.</p>
+    <p>The review questions draw on existing work on open-source assessment, security, sustainability and procurement. The <a href="#sources">Sources page</a> explains where the questions came from. The pilot will test the thresholds used to interpret repository information.</p>
+
+    <div class="trybox"><p><b>Try the prototype.</b> Walk through the managed JupyterHub example as a researcher or reviewer, or start with a project you use. To share your work, download a copy before refreshing or closing the page.</p><p><a class="btn primary" href="#home">Open the toolkit</a></p></div>
+  </article>`;
+}
+function viewSources(){
+  const rows = SRC_ORDER.map(k => SOURCES[k]).filter(Boolean);
+  return `
+  <section class="stack"><p class="eyebrow">Sources</p><h1>Resources informing the questions</h1><p class="muted" style="max-width:64ch">The request form sits on a criterion-level comparison of these initiatives. Question wording is a concise paraphrase; original criterion IDs are retained in the crosswalk. Absence of a match does not prove absence from every version of a source.</p>
+  <p><a class="btn" href="${CROSSWALK_URL}" target="_blank" rel="noopener">Open the question crosswalk ↗</a></p></section>
+  <section class="card stack"><h3>How review suggestions are generated</h3><p class="small muted">The toolkit makes suggestions; people make decisions. Every rule it applies is listed here. The thresholds that turn repository data into traffic lights, such as 180 days of activity or contributor percentages, are not taken from any framework: they were chosen for this prototype and will be tested during the pilot.</p>
     <details class="src"><summary>Which review is suggested</summary><div class="stack small" style="padding-top:8px">
       <p><b>Extended review</b> if any one of these is true. Otherwise a <b>lighter review</b>.</p>
       <p>From the request:</p><ul style="margin:0;padding-left:18px"><li>Data is not public</li><li>Institution-wide or externally hosted systems, or external hosting requested</li><li>High impact of failure</li><li>Clinical or safety-critical use</li></ul>
@@ -1727,13 +1738,7 @@ function viewAbout(){
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
       <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data, which includes clinical use of software when declared; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
-  </section>`;
-}
-function viewSources(){
-  const rows = SRC_ORDER.map(k => SOURCES[k]).filter(Boolean);
-  return `
-  <section class="stack"><p class="eyebrow">Sources</p><h1>Resources informing the questions</h1><p class="muted" style="max-width:64ch">The request form sits on a criterion-level comparison of these initiatives. Question wording is a concise paraphrase; original criterion IDs are retained in the crosswalk. Absence of a match does not prove absence from every version of a source.</p>
-  <p><a class="btn" href="${CROSSWALK_URL}" target="_blank" rel="noopener">Open the question crosswalk ↗</a></p></section>
+  </section>
   <section class="card stack"><h3>Reading key</h3><dl class="kv" style="display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;font-size:13.5px">${Object.entries(READING_KEY).map(([k,v]) => `<dt><span class="chip ${k}">${k}</span></dt><dd style="margin:0">${h(v)}</dd>`).join("")}</dl></section>
   <section class="card stack"><h3>Initiatives and resources</h3>${rows.map(s => `<details class="src"><summary>${h(s.name)} <span class="small muted" style="font-weight:400">· ${h(s.scope)}</span></summary><p>${h(s.full)}${s.url ? ` — <a href="${h(s.url)}" target="_blank" rel="noopener">${h(s.url)}</a>` : ""}</p><p>Informs: ${QUESTIONS.filter(q => q.src[Object.keys(SOURCES).find(k=>SOURCES[k]===s)]).map(q=>q.id).join(", ") || "—"}</p></details>`).join("")}</section>
   <section class="card stack"><p class="eyebrow">What is drafted automatically</p><h3>From a repository link</h3>
