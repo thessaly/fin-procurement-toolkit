@@ -1342,14 +1342,6 @@ function viewHome(){
   <section class="stack" id="examples">
     <h2>Try an example</h2>
     <div class="exgrid">${EXS.map(([k,n]) => `<div class="excard"><b>${h(n)}</b><div class="row"><a class="btn small" href="#home" data-act="example-request" data-ex="${k}">As a requester</a><a class="btn small" href="#home" data-act="example-review" data-ex="${k}">As a reviewer</a></div></div>`).join("")}</div>
-  </section>
-  <section class="stack">
-    <h2>How it works</h2>
-    <div class="howto three">
-      <div class="step"><span class="n">1</span><b>A report for a grant proposal</b><p class="small muted">The requester downloads a summary of the request to adapt for a funding proposal.</p></div>
-      <div class="step"><span class="n">2</span><b>A review record for the institution</b><p class="small muted">Staff download the decision, who is responsible and any conditions.</p></div>
-      <div class="step"><span class="n">3</span><b>Feedback for the maintainers</b><p class="small muted">Optional notes the developers can use to improve the project or discuss ongoing support.</p></div>
-    </div>
   </section>`;
 }
 function exampleBanner(c, role){
