@@ -1321,13 +1321,11 @@ function viewHome(){
   <section class="choices">
     <div class="choice dark">
       <h2>I want to request support</h2>
-      <p>Seven short steps. Paste the project's link and the toolkit fills in part of it for you, then gives you a report you can use in a grant proposal.</p>
       <p><a class="btn go" href="#home" data-act="new-request">${CASE && !CASE.example ? "Continue my request" : "Start a request"}</a></p>
       <p class="small">Or start from an example:</p><p class="row">${ex("example-request")}</p>
     </div>
     <div class="choice">
       <h2>I want to review a request</h2>
-      <p>Go through a request section by section, refer questions to legal or security by email, and record a decision.</p>
       ${CASE && !CASE.example ? `<p><a class="btn primary" href="#home" data-act="review-current">Review: ${h(caseTitle(CASE))}</a></p><p class="small muted">Or review an example:</p>` : `<p class="small muted">Review an example request:</p>`}
       <p class="row">${ex("example-review")}</p>
     </div>
