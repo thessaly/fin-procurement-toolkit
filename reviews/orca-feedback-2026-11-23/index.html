@@ -285,7 +285,7 @@ textarea{min-height:96px}
 #examples{scroll-margin-top:80px}
 .brand .mark{width:auto;height:auto;background:none;color:var(--accent);font:800 26px/1 var(--display);letter-spacing:-.02em;border-radius:0}
 .brand .bar{width:1.5px;height:24px;background:var(--fg);opacity:.6}
-.hero:has(.lead.wide){max-width:none} .hero .lead.wide{max-width:none;font-size:20px}
+.hero:has(.lead.wide){max-width:none} .hero:has(.lead.wide) h1{max-width:20ch} .hero .lead.wide{max-width:72ch;font-size:20px;line-height:1.5}
 .choice h2{font-size:clamp(26px,2.6vw,34px) !important} .choice p{font-size:17px} .choice p.small{font-size:14.5px} .choice{padding:30px 34px}
 #examples{margin-top:22px}
 .forwho{margin:0;font-size:15px;font-weight:700}
@@ -1335,8 +1335,8 @@ if(location.hash === "#dependencies" && window.opener){ try { window.opener.post
 function viewHome(){
   const EXS = [["jupyterhub","Managed JupyterHub hosting","A research team needs someone to host and maintain JupyterHub."],["hardware","OpenFlexure microscopes","A lab wants to buy microscopes built from open designs."]];
   return `<section class="hero">
-    <h1>Request or review support for open source</h1>
-    <p class="lead wide">Prepare or review a request for maintenance, training or hosting for open-source software and hardware.</p>
+    <h1>Help your institution fund the work that keeps open source reliable</h1>
+    <p class="lead wide">Open-source software and hardware designs are free to use. Research teams still need people to maintain software, run services, train users and build equipment. This toolkit helps researchers ask for funding for that work and gives universities and research institutions a clear way to review those requests.</p>
   </section>
   <section class="choices">
     <div class="choice dark">
