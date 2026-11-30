@@ -1014,6 +1014,9 @@ const AREAS = [
     specialist:(x) => x.externalService ? "information security" : null },
   { id:"privacy", why:"Applies because the data involved is not public.", name:"Privacy and data protection", when:(x) => x.sensitiveData, from:[6], xw:["Q31","Q52"],
     check:"Personal or sensitive data is identified, the processing and any provider access are documented, and the data protection process has been engaged.", specialist:() => "privacy / data protection" },
+  { id:"clinical", why:"Applies because the software is declared for clinical or safety-critical use.", name:"Clinical use", when:(x) => x.clinical && !x.hardwareWork, from:[6], xw:[],
+    check:"The intended clinical use is described; whether the software counts as a regulated medical device is assessed by a named reviewer; validation and patient-safety responsibilities are agreed before use.",
+    specialist:() => "clinical / regulatory review" },
   { id:"accessibility", why:"Applies because the service is shared beyond the requesting team.", name:"Accessibility", when:(x,f) => f.systems !== "local", from:[4,6], xw:["Q33"],
     check:"Users beyond the research team can use the interface; accessibility evidence or a roadmap exists.", specialist:() => "accessibility" },
   { id:"funding", stage:3, why:"Applies because funding for an ongoing project was requested.", name:"Project funding contribution", when:(x,f) => (f.support||[]).includes("funding"), from:[5], xw:["Q44","Q55","Q61"],
@@ -1034,10 +1037,10 @@ const AREA_VLABEL = Object.assign({ na:"Not applicable" }, Object.fromEntries(AR
 const REVIEW_GROUPS = [
   { id:"need",       name:"Need and cost",               areas:["need","cost"],                      to:"other",    facts:["rationale","support","deliverable","budget","used"] },
   { id:"legal",      name:"License and contract",        areas:["licensing","provider","funding"],   to:"legal",    facts:["project","support","deliverable","provider","budget"] },
-  { id:"security",   name:"Security and data",           areas:["security","privacy"],               to:"security", facts:["data","systems","impact","clinical"] },
+  { id:"security",   name:"Security and data",           areas:["security","privacy","clinical"],    to:"security", facts:["data","systems","impact","clinical"] },
   { id:"continuity", name:"Maintenance and continuity",  areas:["continuity","hardware"],            to:"other",    facts:["used","support","provider"] }
 ];
-const SPECIALISTS = { legal:"the legal team", security:"information security", privacy:"data protection", other:"a specialist" };
+const SPECIALISTS = { legal:"the legal team", security:"information security", privacy:"data protection", clinical:"clinical and regulatory review", other:"a specialist" };
 function activeGroups(c){ const act = activeAreas(c); return REVIEW_GROUPS.map(g => Object.assign({}, g, { list: act.filter(a => g.areas.includes(a.id)) })).filter(g => g.list.length); }
 function groupVerdict(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].verdict) || ""; }
 function groupNote(c, g){ const a = g.list[0]; return (c.answers[a.id] && c.answers[a.id].note) || ""; }
@@ -1045,7 +1048,7 @@ function setGroup(c, gid, patch){ const g = activeGroups(c).find(x => x.id === g
 function syncOwnership(c){ if(!activeAreas(c).some(a => a.id === "ownership")) return; const d = c.ownership.decision || "open"; c.answers.ownership = Object.assign({}, c.answers.ownership, { verdict: d === "open" ? "" : d === "refer" ? "refer" : d === "proceed" ? "ok" : "followup", note: c.ownership.conditions || "" }); }
 function referMailto(c, gid){
   const g = activeGroups(c).find(x => x.id === gid); if(!g) return "";
-  c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[gid] || {}; const who = r.to || g.to; const f = c.form;
+  c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[gid] || {}; const who = r.to || referDefault(g); const f = c.form;
   const lines = [`Hello,`, ``, `Could you review the ${g.name.toLowerCase()} part of a request to support ${caseTitle(c)}?`, ``,
     `Project: ${[f.candidate, f.repoUrl].filter(Boolean).join(" ")}`, `Submitted by: ${f.contact || "not given"}`,
     `What is requested: ${f.deliverable || "not given"}`, `Provider or recipient: ${f.provider || "not given"}`, `Budget: ${f.budget || "not given"}`, ``,
@@ -1532,7 +1535,7 @@ function renderUpstream(c, inForm){
 }
 function researcherText(c, n){ const t = TEN[n===4?1:n-1]; return tenAnswer(c, t); }
 // Areas the reviewer judges from the requester's answers; a repository light would be misleading here.
-const JUDGED_AREAS = new Set(["need","cost","hardware"]);
+const JUDGED_AREAS = new Set(["need","cost","hardware","clinical"]);
 const FACT_LABELS = { contact:"Submitted by", project:"Project", support:"Type of support", deliverable:"What the institution would fund", provider:"Provider or recipient", budget:"Budget and period", rationale:"How it will be used, and why", used:"Used before", data:"Data", systems:"Systems", impact:"Impact of failure", clinical:"Clinical or safety-critical" };
 function factValue(c, k){
   const f = c.form, lab = (opts, v) => (opts.find(o => o[0] === v) || [v, v])[1];
@@ -1546,8 +1549,9 @@ function factValue(c, k){
 }
 function requesterFacts(c, keys){ return `<dl class="summary">${keys.map(k => `<dt>${h(FACT_LABELS[k])}</dt><dd>${factValue(c, k) || `<span class="muted">Not answered</span>`}</dd>`).join("")}</dl>`; }
 function groupLight(c, g){ const n = { ok:0, bad:0, mixed:0 }; g.list.forEach(a => { const s = JUDGED_AREAS.has(a.id) ? null : areaSignalSummary(a, c); if(s){ n.ok += s.ok; n.bad += s.bad; n.mixed += s.mixed; } }); return lightOf(n); }
+function referDefault(g){ return g.list.some(a => a.id === "clinical") ? "clinical" : g.to; }
 function renderGroup(c, g){
-  const v = groupVerdict(c, g); c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[g.id] || {}; const who = r.to || g.to;
+  const v = groupVerdict(c, g); c.ui.refer = c.ui.refer || {}; const r = c.ui.refer[g.id] || {}; const who = r.to || referDefault(g);
   const items = g.list.map(a => {
     const judged = JUDGED_AREAS.has(a.id); const sum = judged ? null : areaSignalSummary(a, c); const ev = judged ? [] : areaEvidence(a, c); const rated = sum ? sum.ok + sum.mixed + sum.bad : 0;
     return `<div class="gitem"><h3>${h(a.name)}</h3><p class="small">${h(a.check)}</p>
@@ -1692,7 +1696,7 @@ function viewAbout(){
       <p>The drafted note lists whichever of these the repository lacks:</p>
       <ul style="margin:0;padding-left:18px;columns:2"><li>License</li><li>Security policy</li><li>Governance or maintainers document</li><li>A way to fund or buy support</li><li>Documented support options</li><li>Contribution guide</li><li>Code of conduct</li><li>README</li><li>Citation metadata</li><li>Tagged releases</li><li>Changelog</li><li>Continuous integration</li><li>Automated dependency updates</li><li>Signed releases</li><li>Branch protection</li><li>Pinned build dependencies</li><li>No known vulnerabilities</li></ul></div></details>
     <details class="src"><summary>What people decide</summary><div class="stack small" style="padding-top:8px">
-      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
+      <p>Staff review the areas in sections grouped by specialty (need and cost; license and contract; security and data, which includes clinical use of software when declared; maintenance and continuity, which includes hardware fabrication and safety when the request involves hardware). For each section they choose Approve, Flag or Refer to specialist; referring opens an email to the legal team, information security, data protection or another specialist. They then record the decision, its owner and any conditions. The toolkit itself never approves or rejects a request.</p></div></details>
   </section>
   <section class="card stack"><h3>Limits of this prototype</h3><ul class="small muted" style="margin:0;padding-left:18px"><li>It does not submit requests, grant permission or place orders.</li><li>Nothing is stored. Download the record, or save the request file to pass it on.</li><li>Project information read from a repository is a dated signal about one repository. It supports a review and does not replace one.</li><li>Contract language and checklists are not part of this version.</li></ul><p class="small muted">What is read from repositories, and from which services, is listed under <a href="#sources">Sources</a>.</p></section>`;
 }
