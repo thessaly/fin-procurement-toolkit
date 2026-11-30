@@ -1548,8 +1548,8 @@ function renderUpstream(c, inForm){
     <div>${inForm ? "" : `<h3>Feedback to the project</h3>`}<p class="small muted">Tick what to send. Edit, copy, or open as an issue on ${h(S.host)}.</p></div>
     ${gaps.length ? `<div class="gaps">${gaps.map(g => `<label class="check gap"><input type="checkbox" data-gap="${g.id}" ${c.upstream.selected.includes(g.id)?"checked":""}><span><b>${h(g.title)}</b><span class="why">${h(g.ask)}</span></span></label>`).join("")}</div>` : `<p class="small">Nothing to flag: the signals the toolkit checks are all present.</p>`}
     ${gaps.length ? `<label class="field">Message <span class="hint">${c.upstream.text != null ? `Edited. <a href="#review" data-act="upstream-reset">Restore the drafted text</a>` : "Drafted from the ticked items. Edit freely."}</span><textarea id="upstreamText" rows="12" style="font-size:13.5px">${h(body)}</textarea></label>
-    <div class="row"><button class="btn primary" data-act="upstream-copy">Copy message</button>${url ? `<a class="btn" href="${h(url)}" target="_blank" rel="noopener">Open as an issue on ${h(S.host)} ↗</a>` : ""}<label class="check small" style="margin-left:auto;padding:6px 10px"><input type="checkbox" data-upstream-sent ${c.upstream.sent?"checked":""}><span>Sent to the project</span></label></div>
-    <p class="small muted">Nothing is posted until you submit it on the tracker.</p>` : ""}
+    <div class="row"><button class="btn primary" data-act="upstream-copy">Copy message</button>${url ? `<button class="btn" data-act="upstream-issue">Open as an issue on ${h(S.host)} ↗</button>` : ""}<label class="check small" style="margin-left:auto;padding:6px 10px"><input type="checkbox" data-upstream-sent ${c.upstream.sent?"checked":""}><span>Sent to the project</span></label></div>
+    <p class="small muted">Nothing is posted until you submit it on the tracker. Long messages are copied for you to paste.</p>` : ""}
   ${inForm ? "</div>" : "</details>"}`;
 }
 function researcherText(c, n){ const t = TEN[n===4?1:n-1]; return tenAnswer(c, t); }
@@ -1788,6 +1788,16 @@ document.addEventListener("click", async (e) => {
   if(!c) return;
   if(act === "open-deps"){ e.preventDefault(); window.open(location.href.split("#")[0] + "#dependencies", "_blank"); return; }
   if(act === "close-tab"){ e.preventDefault(); window.close(); return; }
+  if(act === "upstream-issue"){
+    e.preventDefault(); const S = c.signals; const gaps = detectGaps(S).filter(g => c.upstream.selected.includes(g.id)); const d = upstreamIssueText(c, gaps);
+    const body = c.upstream.text != null ? c.upstream.text : d.body; const full = issueUrl(S, d.title, body); if(!full) return;
+    // Long pre-filled links fail on GitHub; copy the message and open the issue with a short body instead.
+    if(full.length <= 2000){ window.open(full, "_blank", "noopener"); return; }
+    try { navigator.clipboard.writeText(body).catch(() => {}); } catch(err){}
+    window.open(issueUrl(S, d.title, "Paste the message copied from the FIN Open Source Procurement Toolkit here."), "_blank", "noopener");
+    toast("Message copied. Paste it into the issue on " + S.host + ".");
+    return;
+  }
   if(act === "refer-mail"){ e.preventDefault(); openRefer(c, b.dataset.g); return; }
   if(act === "rstep-next" || act === "rstep-back"){e.preventDefault();moveReviewStep(c,(c.ui.rstep||0)+(act==="rstep-next"?1:-1));return;}
   if(act === "step-next" || act === "step-back"){e.preventDefault();moveStep(c,(c.ui.step||0)+(act==="step-next"?1:-1));return;}
