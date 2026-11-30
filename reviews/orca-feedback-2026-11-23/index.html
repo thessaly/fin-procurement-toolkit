@@ -922,7 +922,8 @@ function computeRoute(c, S, answers){
   const a = (q) => answers && answers[q] ? answers[q].verdict : null;
   if(c.activity === "commissioned") t.push({ kind:"clarify", text:"Commissioned development: clarify scope before setting the route." });
   if(c.sensitiveData) t.push({ kind:"trigger", text:"The software or hardware handles sensitive or personal data.", refer:"privacy / data protection" });
-  if(c.externalService) t.push({ kind:"trigger", text:"An external shared service or provider will host or access institutional systems.", refer:"information security" });
+  if(c.institutionWide) t.push({ kind:"trigger", text:"Institution-wide or externally hosted systems (risks step).", refer:"information security" });
+  else if(c.hostingRequested) t.push({ kind:"trigger", text:"External hosting was requested in step 2, so a provider would run the service.", refer:"information security" });
   if(c.materialDependency) t.push({ kind:"trigger", text:"The project is a material dependency for the research or unit." });
   if(c.clinical) t.push({ kind:"trigger", text:"Clinical or physical-safety relevance declared.", refer:"specialist safety / clinical review" });
   else if(c.clinicalUnknown) t.push({ kind:"follow-up", text:"Clinical or safety relevance not yet known; confirm before the decision." });
@@ -972,6 +973,8 @@ function formToContext(f){
     activity: sup.has("development") ? "commissioned" : (sup.has("maintenance") || sup.has("hosting") || sup.has("training")) ? "services" : sup.has("funding") ? "funding" : "reuse",
     sensitiveData: f.data && f.data !== "public",
     externalService: f.systems === "institutional" || sup.has("hosting"),
+    institutionWide: f.systems === "institutional",
+    hostingRequested: sup.has("hosting"),
     materialDependency: f.impact === "high",
     clinical: f.clinical === "yes",
     clinicalUnknown: f.clinical === "unknown",
